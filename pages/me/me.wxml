@@ -37,12 +37,6 @@
     </view>
 
     <view class="card">
-      <view class="menu-row" bindtap="changeAvatar">
-        <view class="mi" style="background:#FFF0D6">🖼️</view>
-        <view class="ml">更换头像</view>
-        <view class="mv">点击选择</view>
-        <view class="arrow">›</view>
-      </view>
       <view class="menu-row" bindtap="openSettings">
         <view class="mi" style="background:#E8EEFF">🎨</view>
         <view class="ml">风格切换</view>

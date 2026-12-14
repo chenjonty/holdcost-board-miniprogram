@@ -19,7 +19,10 @@ Page({
       fresh: 'linear-gradient(135deg,#9CBFA3,#82A98C,#B0C9B5)',
       ocean: 'linear-gradient(135deg,#8CA8C7,#7590B5,#A6BBD0)',
       sunset: 'linear-gradient(135deg,#D0A3A4,#B892A6,#D9B5A6)',
-      night: 'linear-gradient(135deg,#2A2150,#1E1840,#12182E)'
+      night: 'linear-gradient(135deg,#2A2150,#1E1840,#12182E)',
+      sky: 'linear-gradient(135deg,#5AB0EA,#3B8FD4,#7FD3F0)',
+      sunny: 'linear-gradient(135deg,#FFB165,#F08B4A,#FFCE86)',
+      lime: 'linear-gradient(135deg,#8AD4A6,#63BE93,#BCE0A0)'
     };
     this.setData({
       themes: store.THEMES.map(t => ({ id: t.id, name: t.name, sub: t.sub, bg: swatches[t.id] }))

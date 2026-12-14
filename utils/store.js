@@ -39,7 +39,10 @@ const THEMES = [
   { id: 'fresh',   name: '奶油抹茶', sub: '柔和清新', cls: 'theme-fresh' },
   { id: 'ocean',   name: '雾霾蓝',   sub: '莫兰迪灰蓝', cls: 'theme-ocean' },
   { id: 'sunset',  name: '藕粉豆沙', sub: '温柔嫩粉', cls: 'theme-sunset' },
-  { id: 'night',   name: '暗夜星紫', sub: '柔和护眼', cls: 'theme-night' }
+  { id: 'night',   name: '暗夜星紫', sub: '柔和护眼', cls: 'theme-night' },
+  { id: 'sky',     name: '天蓝晴空', sub: '清爽天蓝', cls: 'theme-sky' },
+  { id: 'sunny',   name: '暖阳橙',   sub: '温暖治愈', cls: 'theme-sunny' },
+  { id: 'lime',    name: '清新青柠', sub: '活力自然', cls: 'theme-lime' }
 ];
 
 let _today = null;

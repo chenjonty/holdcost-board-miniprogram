@@ -41,6 +41,27 @@ page.theme-night {
   --glass-brd: rgba(255, 255, 255, 0.08); --line: #332C52; --sub: #9C93BC;
   --ink: #EFEAFF; --hd-a: #2A2150; --hd-b: #1E1840; --hd-c: #12182E;
 }
+/* 主题：天蓝晴空 */
+page.theme-sky {
+  --pink: #4FA8E0; --purple: #3B8FD4; --blue: #2E86C8; --mint: #5FC2E8;
+  --bg: #F2F9FF; --card: #FFFFFF; --glass: rgba(255, 255, 255, 0.78);
+  --glass-brd: rgba(255, 255, 255, 0.9); --line: #DCECF7; --sub: #7794AA;
+  --ink: #1E3A52; --hd-a: #5AB0EA; --hd-b: #3B8FD4; --hd-c: #7FD3F0;
+}
+/* 主题：暖阳橙 */
+page.theme-sunny {
+  --pink: #F0A860; --purple: #E8955A; --blue: #EBA96E; --mint: #F5C078;
+  --bg: #FFF8F0; --card: #FFFFFF; --glass: rgba(255, 255, 255, 0.78);
+  --glass-brd: rgba(255, 255, 255, 0.9); --line: #F5E8DB; --sub: #A98C76;
+  --ink: #4A3628; --hd-a: #FFB165; --hd-b: #F08B4A; --hd-c: #FFCE86;
+}
+/* 主题：清新青柠 */
+page.theme-lime {
+  --pink: #7FC79A; --purple: #6BBF9E; --blue: #79BFB5; --mint: #8FD3A8;
+  --bg: #F4FBF6; --card: #FFFFFF; --glass: rgba(255, 255, 255, 0.78);
+  --glass-brd: rgba(255, 255, 255, 0.9); --line: #E2F0E7; --sub: #88A294;
+  --ink: #284536; --hd-a: #8AD4A6; --hd-b: #63BE93; --hd-c: #BCE0A0;
+}
 
 .page-wrap { min-height: 100vh; padding: 24rpx 24rpx 160rpx; box-sizing: border-box; }
 
