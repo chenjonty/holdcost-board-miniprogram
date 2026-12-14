@@ -1,0 +1,43 @@
+{
+  "pages": [
+    "pages/board/board",
+    "pages/add/add",
+    "pages/me/me"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#7C5CFF",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "持有成本看板",
+    "backgroundColor": "#F6F3FB",
+    "backgroundTextStyle": "light",
+    "enablePullDownRefresh": false
+  },
+  "tabBar": {
+    "color": "#9C8FC4",
+    "selectedColor": "#7C5CFF",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/board/board",
+        "text": "数据看板",
+        "iconPath": "images/board.png",
+        "selectedIconPath": "images/board-on.png"
+      },
+      {
+        "pagePath": "pages/add/add",
+        "text": "添加数据",
+        "iconPath": "images/add.png",
+        "selectedIconPath": "images/add-on.png"
+      },
+      {
+        "pagePath": "pages/me/me",
+        "text": "我的",
+        "iconPath": "images/me.png",
+        "selectedIconPath": "images/me-on.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

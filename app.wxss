@@ -1,0 +1,87 @@
+/* app.wxss —— 全局样式（与设计稿一致的年轻活力风） */
+page {
+  --pink: #FF6B9D;
+  --purple: #A25CFF;
+  --blue: #6C7BFF;
+  --mint: #00C9A7;
+  --bg: #F6F3FB;
+  --card: #FFFFFF;
+  --glass: rgba(255, 255, 255, 0.72);
+  --glass-brd: rgba(255, 255, 255, 0.85);
+  --line: #EDE8F5;
+  --sub: #8A83A0;
+  --ink: #2B2740;
+  --hd-a: #FF5C8A;
+  --hd-b: #7C5CFF;
+  --hd-c: #00C9A7;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+}
+
+/* 主题：奶油抹茶 */
+page.theme-fresh {
+  --pink: #7FA98A; --purple: #7FA98A; --blue: #B0C9B5; --mint: #C9A87C;
+  --bg: #F3F6F1; --hd-a: #9CBFA3; --hd-b: #82A98C; --hd-c: #B0C9B5;
+}
+/* 主题：雾霾蓝 */
+page.theme-ocean {
+  --pink: #8CA8C7; --purple: #7590B5; --blue: #A6BBD0; --mint: #C2A382;
+  --bg: #F1F4F8; --hd-a: #8CA8C7; --hd-b: #7590B5; --hd-c: #A6BBD0;
+}
+/* 主题：藕粉豆沙 */
+page.theme-sunset {
+  --pink: #D0A3A4; --purple: #B892A6; --blue: #D9B5A6; --mint: #CBA17E;
+  --bg: #FAF3F2; --hd-a: #D0A3A4; --hd-b: #B892A6; --hd-c: #D9B5A6;
+}
+/* 主题：暗夜星紫 */
+page.theme-night {
+  --pink: #9E86CC; --purple: #7E6CB0; --blue: #6FB9A9; --mint: #CBA070;
+  --bg: #17142B; --card: #221D3A; --glass: rgba(34, 29, 58, 0.78);
+  --glass-brd: rgba(255, 255, 255, 0.08); --line: #332C52; --sub: #9C93BC;
+  --ink: #EFEAFF; --hd-a: #2A2150; --hd-b: #1E1840; --hd-c: #12182E;
+}
+
+.page-wrap { min-height: 100vh; padding: 24rpx 24rpx 160rpx; box-sizing: border-box; }
+
+.card {
+  background: var(--glass);
+  border: 1rpx solid var(--glass-brd);
+  border-radius: 32rpx;
+  padding: 28rpx 30rpx;
+  margin-bottom: 22rpx;
+  box-shadow: 0 12rpx 36rpx rgba(124, 92, 255, 0.08);
+}
+.card-hd { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20rpx; }
+.card h2, .card .h2 { font-size: 30rpx; font-weight: 800; }
+.card .desc { font-size: 22rpx; color: var(--sub); margin-top: 6rpx; }
+
+.hero {
+  background: linear-gradient(120deg, var(--hd-a), var(--hd-b) 55%, var(--hd-c));
+  color: #fff; border-radius: 36rpx; padding: 46rpx 40rpx; margin-bottom: 26rpx;
+  position: relative; overflow: hidden; box-shadow: 0 18rpx 46rpx rgba(124, 92, 255, 0.3);
+}
+.hero-h1 { font-size: 40rpx; font-weight: 800; position: relative; z-index: 1; }
+.hero-p { font-size: 24rpx; opacity: 0.92; margin-top: 16rpx; line-height: 1.6; position: relative; z-index: 1; }
+.hero-badge {
+  display: inline-flex; align-items: center; font-size: 22rpx; font-weight: 600;
+  background: rgba(255,255,255,0.2); border: 1rpx solid rgba(255,255,255,0.35);
+  padding: 8rpx 22rpx; border-radius: 30rpx; margin-top: 20rpx; position: relative; z-index: 1;
+}
+.hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.hero-shade { position: absolute; inset: 0; background: rgba(0,0,0,0.3); z-index: 0; }
+
+.btn-primary {
+  display: flex; align-items: center; justify-content: center;
+  height: 92rpx; border-radius: 22rpx; border: none;
+  background: linear-gradient(120deg, var(--pink), var(--purple));
+  color: #fff; font-size: 30rpx; font-weight: 800; letter-spacing: 1rpx;
+  box-shadow: 0 12rpx 28rpx rgba(124,92,255,0.28);
+}
+.btn-ghost {
+  display: flex; align-items: center; justify-content: center;
+  height: 88rpx; border-radius: 20rpx; border: 2rpx solid var(--line);
+  background: var(--card); color: var(--sub); font-size: 28rpx; font-weight: 700;
+}
+.muted { color: var(--sub); }
+.center { text-align: center; }
