@@ -1,0 +1,106 @@
+<view class="page-wrap {{themeCls}}">
+
+  <!-- 模式切换 -->
+  <view class="mode-tabs">
+    <view class="mode-tab {{mode==='preset'?'on':''}}" data-mode="preset" bindtap="setMode">🎯 选择添加</view>
+    <view class="mode-tab {{mode==='manual'?'on':''}}" data-mode="manual" bindtap="setMode">✏️ 手动输入</view>
+  </view>
+
+  <!-- 选择添加 -->
+  <view wx:if="{{mode==='preset'}}">
+    <view class="card">
+      <view class="card-hd">
+        <view><view class="h2">选择物品类型</view><view class="desc">选一个图标，快速开始</view></view>
+      </view>
+      <view class="preset-grid">
+        <view class="preset-item {{selIcon===item.key?'on':''}}" wx:for="{{presets}}" wx:key="key" data-key="{{item.key}}" bindtap="pickPreset">
+          <view class="preset-ico" style="background:{{item.bg}}"><text>{{item.emoji}}</text></view>
+          <text class="preset-name">{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 手动输入 -->
+  <view wx:else>
+    <view class="card">
+      <view class="card-hd">
+        <view><view class="h2">选择图标</view><view class="desc">点选一个代表物品的图标</view></view>
+      </view>
+      <view class="icon-grid">
+        <view class="icon-opt {{selIcon===item.key?'sel':''}}" wx:for="{{iconList}}" wx:key="key" data-key="{{item.key}}" bindtap="pickIcon" style="background:{{item.bg}}">
+          <text>{{item.emoji}}</text>
+          <view class="chk" wx:if="{{selIcon===item.key}}">✓</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 表单 -->
+  <view class="card">
+    <view class="card-hd"><view><view class="h2">物品信息</view><view class="desc">填写名称、价格和摊销方式</view></view></view>
+
+    <view class="field">
+      <view class="f-label">物品名称</view>
+      <input class="f-input" placeholder="例如：索尼耳机" value="{{name}}" bindinput="onName" maxlength="30"/>
+    </view>
+
+    <view class="field">
+      <view class="f-label">购买价格（元）</view>
+      <input class="f-input" type="digit" placeholder="例如：1299" value="{{price}}" bindinput="onPrice"/>
+    </view>
+
+    <view class="field">
+      <view class="f-label">类别（品牌）</view>
+      <picker mode="selector" range="{{cats}}" value="{{catIndex}}" bindchange="onCat">
+        <view class="f-picker">{{cats[catIndex]}} <text class="f-arrow">▾</text></view>
+      </picker>
+    </view>
+
+    <view class="field">
+      <view class="f-label">摊销方式</view>
+      <view class="type-switch">
+        <view class="type-btn {{formType==='day'?'on':''}}" data-type="day" bindtap="setType">📅 按天</view>
+        <view class="type-btn {{formType==='time'?'on':''}}" data-type="time" bindtap="setType">🔢 按次</view>
+      </view>
+    </view>
+
+    <view class="field" wx:if="{{formType==='day'}}">
+      <view class="f-label">购买日期</view>
+      <picker mode="date" value="{{date}}" end="{{today}}" bindchange="onDate">
+        <view class="f-picker">{{date}} <text class="f-arrow">▾</text></view>
+      </picker>
+    </view>
+
+    <view class="field" wx:else>
+      <view class="f-label">已使用次数</view>
+      <input class="f-input" type="number" placeholder="例如：10" value="{{uses}}" bindinput="onUses"/>
+    </view>
+
+    <view class="field">
+      <view class="f-label">保修状态（可选）</view>
+      <view class="status-row">
+        <view class="status-btn {{status===''?'on':''}}" data-status="" bindtap="setStatus">无</view>
+        <view class="status-btn {{status==='在保中'?'on':''}}" data-status="在保中" bindtap="setStatus">在保中</view>
+        <view class="status-btn {{status==='已过保'?'on':''}}" data-status="已过保" bindtap="setStatus">已过保</view>
+      </view>
+    </view>
+  </view>
+
+  <button class="btn-primary" bindtap="save">保存物品</button>
+  <view class="btn-ghost reset-btn" bindtap="reset">清空表单</view>
+
+  <!-- 已有数据管理 -->
+  <view class="card manage-card">
+    <view class="card-hd">
+      <view><view class="h2">🗂️ 数据管理</view><view class="desc">共 {{items.length}} 件物品</view></view>
+    </view>
+    <view class="manage-row" wx:for="{{items}}" wx:key="id">
+      <view class="manage-ico" style="background:{{item.bg}}"><text>{{item.emoji}}</text></view>
+      <view class="manage-name">{{item.name}}</view>
+      <view class="manage-del" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="remove">删除</view>
+    </view>
+    <view class="btn-ghost reset-data-btn" bindtap="restoreDefault">恢复默认数据</view>
+  </view>
+
+</view>
