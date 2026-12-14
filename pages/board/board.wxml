@@ -1,0 +1,157 @@
+<view class="page-wrap {{themeCls}}">
+
+  <!-- 顶部横幅（可换背景） -->
+  <view class="hero">
+    <image wx:if="{{heroBg}}" src="{{heroBg}}" class="hero-bg" mode="aspectFill"/>
+    <view wx:if="{{heroBg}}" class="hero-shade"></view>
+    <view class="hero-h1">✨ 我的设备 · 持有成本看板</view>
+    <view class="hero-p">把每件物品的购买价格，按持有天数或使用次数均摊，看清它每天/每次到底花你多少钱</view>
+    <view class="hero-badge">📅 数据截至今天</view>
+  </view>
+
+  <!-- KPI 三卡 -->
+  <view class="kpis">
+    <view class="kpi kpi-1">
+      <view class="kpi-emoji">💰</view>
+      <view class="kpi-t">总资产</view>
+      <view class="kpi-v">{{kTotal}}</view>
+      <view class="kpi-mini">所有物品累计投入</view>
+    </view>
+    <view class="kpi kpi-2">
+      <view class="kpi-emoji">📉</view>
+      <view class="kpi-t">日均成本合计</view>
+      <view class="kpi-v">{{kDaily}}</view>
+      <view class="kpi-mini">按天摊销物品每天</view>
+    </view>
+    <view class="kpi kpi-3">
+      <view class="kpi-emoji">🎁</view>
+      <view class="kpi-t">物品数量</view>
+      <view class="kpi-v">{{kCount}}</view>
+      <view class="kpi-mini">我的物品清单</view>
+    </view>
+  </view>
+
+  <!-- 我的物品清单 -->
+  <view class="card">
+    <view class="card-hd">
+      <view>
+        <view class="h2">🎒 我的物品清单</view>
+        <view class="desc">点击物品查看详情</view>
+      </view>
+      <view class="pill">按 day / 次 摊销</view>
+    </view>
+    <view class="item-list">
+      <view class="item-row" wx:for="{{items}}" wx:key="id" data-id="{{item.id}}" bindtap="openDetail">
+        <view class="item-ico" style="background:{{item.bg}}">
+          <text class="item-emoji">{{item.emoji}}</text>
+        </view>
+        <view class="item-main">
+          <view class="item-line1">
+            <text class="item-name">{{item.name}}</text>
+            <text class="item-status {{item.status==='已过保'?'over':''}}" wx:if="{{item.status}}">{{item.status}}</text>
+          </view>
+          <view class="item-line2">{{item.cat}} · {{item.type==='day'?'持有'+item.days+'天':'已用'+item.uses+'次'}} · 日均{{item.costText}}</view>
+        </view>
+        <view class="item-arrow">›</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 洞察 -->
+  <view class="insights">
+    <view class="insight">
+      <view class="insight-ico">☕</view>
+      <view class="insight-txt">
+        <view class="insight-l">日均成本约等于</view>
+        <view class="insight-n">{{iCoffee}}</view>
+      </view>
+    </view>
+    <view class="insight">
+      <view class="insight-ico">🏆</view>
+      <view class="insight-txt">
+        <view class="insight-l">陪伴最久的物品</view>
+        <view class="insight-n">{{iOldest}}</view>
+      </view>
+    </view>
+    <view class="insight">
+      <view class="insight-ico">💎</view>
+      <view class="insight-txt">
+        <view class="insight-l">日均最低（最划算）</view>
+        <view class="insight-n">{{iBest}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 资产分布 -->
+  <view class="card">
+    <view class="card-hd">
+      <view>
+        <view class="h2">🍩 资产分布</view>
+        <view class="desc">按购买价格统计占比</view>
+      </view>
+    </view>
+    <view class="dist-list">
+      <view class="dist-row" wx:for="{{dist}}" wx:key="name">
+        <view class="dist-name">{{item.name}}</view>
+        <view class="dist-bar-wrap">
+          <view class="dist-bar" style="width:{{item.pct}}%;background:{{item.color}}"></view>
+        </view>
+        <view class="dist-pct">{{item.pct}}%</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 物品明细 -->
+  <view class="card">
+    <view class="card-hd">
+      <view>
+        <view class="h2">📋 物品明细</view>
+        <view class="desc">按天：价格÷持有天数　按次：价格÷使用次数</view>
+      </view>
+    </view>
+    <scroll-view scroll-x class="table-scroll">
+      <view class="table">
+        <view class="tr th">
+          <view class="td">物品</view>
+          <view class="td">类别</view>
+          <view class="td">价格</view>
+          <view class="td">起始/次数</view>
+          <view class="td">摊销</view>
+        </view>
+        <view class="tr" wx:for="{{items}}" wx:key="id">
+          <view class="td strong">{{item.name}}</view>
+          <view class="td">{{item.cat}}</view>
+          <view class="td">{{item.priceFmt}}</view>
+          <view class="td">{{item.usedText}}</view>
+          <view class="td cost">{{item.costText}}</view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+</view>
+
+<!-- 详情弹窗 -->
+<view class="mask" wx:if="{{showDetail}}" bindtap="closeDetail">
+  <view class="detail-sheet" catchtap="noop">
+    <view class="detail-x" bindtap="closeDetail">×</view>
+    <view class="detail-head">
+      <view class="detail-ico" style="background:{{detail.bg}}"><text>{{detail.emoji}}</text></view>
+      <view>
+        <view class="detail-name">{{detail.name}}</view>
+        <view class="detail-cat">{{detail.cat}} · {{detail.type==='day'?'按天摊销':'按次摊销'}}</view>
+      </view>
+    </view>
+    <view class="detail-grid">
+      <view class="detail-cell"><view class="dc-l">购买价格</view><view class="dc-v">{{detail.priceFmt}}</view></view>
+      <view class="detail-cell"><view class="dc-l">{{detail.type==='day'?'持有天数':'使用次数'}}</view><view class="dc-v">{{detail.type==='day'?detail.days+' 天':detail.uses+' 次'}}</view></view>
+      <view class="detail-cell"><view class="dc-l">购买日期</view><view class="dc-v">{{detail.date||'—'}}</view></view>
+      <view class="detail-cell"><view class="dc-l">保修状态</view><view class="dc-v">{{detail.status||'—'}}</view></view>
+    </view>
+    <view class="detail-cost">
+      <view class="dcost-l">{{detail.type==='day'?'日均成本':'每次成本'}}</view>
+      <view class="dcost-v">{{detail.costText}}</view>
+      <view class="dcost-sub">{{detail.type==='day'?'价格 ÷ 持有天数':'价格 ÷ 使用次数'}}</view>
+    </view>
+  </view>
+</view>
