@@ -1,0 +1,51 @@
+/* 个人中心 hero */
+.mp-hero { background: linear-gradient(120deg, var(--pink), var(--purple) 55%, var(--blue)); border-radius: 32rpx; padding: 40rpx 34rpx; color: #fff; display: flex; align-items: center; gap: 22rpx; position: relative; overflow: hidden; box-shadow: 0 14rpx 34rpx rgba(124,92,255,0.28); margin-bottom: 22rpx; }
+.guest-hero { background: linear-gradient(120deg, #B89BFF, #7EE3C8); }
+.mp-avatar { width: 120rpx; height: 120rpx; border-radius: 32rpx; background: rgba(255,255,255,0.25); border: 3rpx solid rgba(255,255,255,0.55); display: flex; align-items: center; justify-content: center; flex: 0 0 120rpx; position: relative; z-index: 1; overflow: hidden; padding: 0; }
+.mp-avatar-guest { background: rgba(255,255,255,0.2); }
+.avatar-btn { line-height: 1; }
+.avatar-emoji { font-size: 64rpx; }
+.avatar-img { width: 100%; height: 100%; }
+.mp-hero-txt { position: relative; z-index: 1; min-width: 0; flex: 1; }
+.mp-hi-row { display: flex; align-items: baseline; gap: 6rpx; min-width: 0; }
+.mp-hi { font-size: 28rpx; opacity: 0.92; font-weight: 600; flex: 0 0 auto; }
+.mp-title { font-size: 30rpx; font-weight: 800; }
+.mp-big { font-size: 42rpx; font-weight: 800; margin-top: 4rpx; }
+.mp-title.nickname { font-size: 36rpx; flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mp-desc { font-size: 22rpx; opacity: 0.9; margin-top: 8rpx; }
+.mp-setting { position: relative; z-index: 1; width: 64rpx; height: 64rpx; border-radius: 50%; border: 1rpx solid rgba(255,255,255,0.4); background: rgba(255,255,255,0.16); color: #fff; font-size: 34rpx; display: flex; align-items: center; justify-content: center; flex: 0 0 64rpx; }
+
+/* 登录按钮 */
+.auth-btn { display: flex; align-items: center; justify-content: center; gap: 14rpx; width: 100%; height: 96rpx; border: none; border-radius: 24rpx; background: linear-gradient(120deg, var(--pink), var(--purple)); color: #fff; font-size: 30rpx; font-weight: 800; box-shadow: 0 12rpx 28rpx rgba(124,92,255,0.28); }
+.auth-btn::after { border: none; }
+.wx-emoji { font-size: 40rpx; }
+.auth-tip { text-align: center; font-size: 21rpx; color: var(--sub); margin-top: 22rpx; font-weight: 600; }
+
+/* 菜单 */
+.menu-row { display: flex; align-items: center; gap: 20rpx; padding: 22rpx 0; border-bottom: 1rpx solid var(--line); }
+.menu-row:last-child { border-bottom: none; }
+.mi { width: 68rpx; height: 68rpx; border-radius: 20rpx; display: flex; align-items: center; justify-content: center; font-size: 34rpx; flex: 0 0 68rpx; }
+.ml { font-size: 28rpx; font-weight: 700; }
+.mv { margin-left: auto; font-size: 22rpx; color: var(--sub); }
+.arrow { font-size: 40rpx; color: var(--sub); }
+.menu-row.danger .ml { color: #F06B9D; }
+
+/* 设置弹窗 */
+.mask { position: fixed; inset: 0; background: rgba(20,15,40,0.5); z-index: 50; display: flex; align-items: flex-end; }
+.settings-sheet { width: 100%; max-height: 82vh; overflow-y: auto; background: var(--card); border-radius: 36rpx 36rpx 0 0; padding: 40rpx 36rpx 60rpx; box-sizing: border-box; position: relative; }
+.settings-x { position: absolute; right: 30rpx; top: 24rpx; font-size: 44rpx; color: var(--sub); line-height: 1; }
+.settings-hd { font-size: 34rpx; font-weight: 800; text-align: center; margin-bottom: 30rpx; }
+.set-section { margin-bottom: 36rpx; }
+.set-label { font-size: 26rpx; font-weight: 800; margin-bottom: 18rpx; }
+
+.theme-grid { display: flex; flex-wrap: wrap; gap: 16rpx; }
+.theme-opt { width: calc(33.33% - 11rpx); border-radius: 20rpx; padding: 16rpx 10rpx; background: var(--bg); border: 3rpx solid transparent; text-align: center; box-sizing: border-box; }
+.theme-opt.on { border-color: var(--purple); }
+.swatch { height: 60rpx; border-radius: 14rpx; margin-bottom: 10rpx; }
+.theme-name { font-size: 23rpx; font-weight: 800; }
+.theme-sub { font-size: 19rpx; color: var(--sub); margin-top: 4rpx; }
+
+.bg-pick { display: flex; align-items: center; gap: 20rpx; padding: 16rpx; border: 3rpx dashed var(--line); border-radius: 20rpx; }
+.bg-thumb { width: 96rpx; height: 96rpx; border-radius: 14rpx; flex: 0 0 96rpx; border: 1rpx solid var(--line); background-color: #F4F0FB; }
+.bg-pick-txt { font-size: 23rpx; font-weight: 600; color: var(--sub); }
+.bg-remove { margin-top: 16rpx; text-align: center; padding: 18rpx; border: 2rpx solid var(--line); border-radius: 16rpx; color: var(--purple); font-size: 23rpx; font-weight: 700; }
