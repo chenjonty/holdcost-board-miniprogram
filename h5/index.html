@@ -1434,6 +1434,18 @@ document.querySelectorAll('.navtab').forEach(function(tab){
     return (d.getMonth()+1)+'月'+d.getDate()+'日';
   }
   function dispTime(r){return (r&&r.ts)?relTime(r.ts):((r&&r.time)||'')}
+  // 详情页评论：显示具体评论时刻，不用"刚刚"
+  function clockTime(ts){
+    if(!ts)return '';
+    var d=new Date(ts),now=new Date();
+    function p(n){return String(n).padStart(2,'0')}
+    var hm=p(d.getHours())+':'+p(d.getMinutes());
+    if(d.toDateString()===now.toDateString())return hm;
+    var y=new Date(now);y.setDate(y.getDate()-1);
+    if(d.toDateString()===y.toDateString())return '昨天 '+hm;
+    return (d.getMonth()+1)+'月'+d.getDate()+'日 '+hm;
+  }
+  function cmtTime(r){return (r&&r.ts)?clockTime(r.ts):((r&&r.time)||'')}
   // 生成消息：① 别人回复我的评价（算未读提醒）② 我自己的评价/回复（仅留痕，不算未读）
   function buildInbox(){
     var me=myNick(),list=[];
@@ -1691,7 +1703,7 @@ document.querySelectorAll('.navtab').forEach(function(tab){
         return '<div class="cl-reply"><span class="rrn">'+esc(rp.user)+'</span><span class="rrt">：'+esc(rp.text)+'</span></div>';
       }).join('')+'</div>'):'';
       var box=(replyTo===oi)?('<div class="cl-replybox"><input class="cl-replyinput" id="clReplyInput" placeholder="回复 '+esc(r.user)+'…"><button class="cl-repliesend" data-act="clSendReply">发送</button></div>'):'';
-      return '<div class="cl-rev"><div class="ra" data-reply="'+oi+'" title="点击回复 TA">🙂</div><div class="rb"><div class="rn" data-reply="'+oi+'" title="点击回复 TA">'+esc(r.user)+' · '+esc(dispTime(r))+'</div><div class="rt">'+esc(r.text||'（未填写评价）')+'</div>'+repHtml+box+'</div></div>';
+      return '<div class="cl-rev"><div class="ra" data-reply="'+oi+'" title="点击回复 TA">🙂</div><div class="rb"><div class="rn" data-reply="'+oi+'" title="点击回复 TA">'+esc(r.user)+' · '+esc(cmtTime(r))+'</div><div class="rt">'+esc(r.text||'（未填写评价）')+'</div>'+repHtml+box+'</div></div>';
     }).join(''):'<div class="cl-dt-empty">还没有评价，来当第一个吧 ✨</div>';
     var body=document.getElementById('clDetailBody');
     body.innerHTML=
