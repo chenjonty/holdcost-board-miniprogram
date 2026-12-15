@@ -22,14 +22,16 @@
   <!-- 已登录 -->
   <view wx:else>
     <view class="mp-hero">
-      <button class="mp-avatar avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+      <view class="mp-avatar avatar-btn" bindtap="openAvatarPick">
         <image wx:if="{{session.avatar}}" src="{{session.avatar}}" class="avatar-img" mode="aspectFill"/>
+        <text wx:elif="{{session.avEmoji}}" class="avatar-emoji">{{session.avEmoji}}</text>
         <text wx:else class="avatar-emoji">🙂</text>
-      </button>
+      </view>
       <view class="mp-hero-txt">
-        <view class="mp-hi-row">
+        <view class="mp-hi-row" bindtap="openNick">
           <text class="mp-hi">你好，</text>
           <text class="mp-title nickname">{{session.nick}}</text>
+          <text class="nick-edit">✎</text>
         </view>
         <view class="mp-desc">已登录 · 当前风格：{{themeName}}</view>
       </view>
@@ -37,6 +39,25 @@
     </view>
 
     <view class="card">
+      <view class="menu-row" bindtap="goInbox">
+        <view class="mi" style="background:#FFE0EC">🔔</view>
+        <view class="ml">共享消息</view>
+        <view class="mv" wx:if="{{unread>0}}" style="color:#FF3B6B">{{unread}} 条新回复</view>
+        <view class="mv" wx:else>暂无新消息</view>
+        <view class="arrow">›</view>
+      </view>
+      <view class="menu-row" bindtap="openNick">
+        <view class="mi" style="background:#E6DEFF">✏️</view>
+        <view class="ml">修改昵称</view>
+        <view class="mv">{{session.nick}}</view>
+        <view class="arrow">›</view>
+      </view>
+      <view class="menu-row" bindtap="openAvatarPick">
+        <view class="mi" style="background:#D6ECFF">🖼️</view>
+        <view class="ml">更换头像</view>
+        <view class="mv">点击选择</view>
+        <view class="arrow">›</view>
+      </view>
       <view class="menu-row" bindtap="openSettings">
         <view class="mi" style="background:#E8EEFF">🎨</view>
         <view class="ml">风格切换</view>
@@ -85,6 +106,33 @@
         <view class="bg-remove" wx:if="{{heroBg}}" bindtap="removeHeroBg">移除背景，恢复跟随主题</view>
       </view>
 
+    </view>
+  </view>
+
+  <!-- 修改昵称弹窗 -->
+  <view class="mask" wx:if="{{showNick}}" bindtap="closeNick">
+    <view class="nick-sheet" catchtap="noop">
+      <view class="settings-x" bindtap="closeNick">×</view>
+      <view class="settings-hd">修改昵称</view>
+      <view class="sheet-sub">昵称不能与共享广场/排行榜成员重复</view>
+      <input class="nick-input" value="{{nickInput}}" bindinput="onNickInput" placeholder="输入新昵称" maxlength="16"/>
+      <view class="nick-save" bindtap="saveNick">保存昵称</view>
+    </view>
+  </view>
+
+  <!-- 头像选择弹窗 -->
+  <view class="mask" wx:if="{{showAvatarPick}}" bindtap="closeAvatarPick">
+    <view class="av-sheet" catchtap="noop">
+      <view class="settings-x" bindtap="closeAvatarPick">×</view>
+      <view class="settings-hd">选择头像</view>
+      <view class="sheet-sub">选一个喜欢的头像，会同步到共享广场</view>
+      <button class="wx-avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+        <text class="wx-avatar-ic">📷</text>
+        <text>使用微信头像 / 上传图片</text>
+      </button>
+      <view class="av-grid">
+        <view class="av-opt {{(!session.avatar&&session.avEmoji===item.e)?'on':''}}" wx:for="{{avList}}" wx:key="e" data-i="{{index}}" bindtap="pickAvatar" style="background:{{item.bg}}">{{item.e}}</view>
+      </view>
     </view>
   </view>
 

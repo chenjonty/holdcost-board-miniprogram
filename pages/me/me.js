@@ -1,5 +1,16 @@
-// pages/me/me.js —— 我的（小程序风格授权登录 + 主题/背景设置）
+// pages/me/me.js —— 我的（授权登录 + 昵称/头像 + 主题/背景设置）
 const store = require('../../utils/store.js');
+const cloud = require('../../utils/cloud.js');
+
+// 共享广场风格的预设头像：emoji + 柔和彩色圆底（对齐 H5 的 AV_LIST）
+const AV_LIST = [
+  { e: '🙂', bg: '#E6DEFF' }, { e: '🧑‍💻', bg: '#D6ECFF' }, { e: '👩‍🎓', bg: '#FFE0EC' }, { e: '👧', bg: '#E6DEFF' },
+  { e: '🧑‍💼', bg: '#D3F5EA' }, { e: '👨', bg: '#FFF0C9' }, { e: '🐱', bg: '#D6F3F6' }, { e: '💪', bg: '#FFE2D2' },
+  { e: '🧔', bg: '#F3E5F5' }, { e: '😎', bg: '#FFE8F0' }, { e: '🤖', bg: '#E8EEFF' }, { e: '🦊', bg: '#FFE2D2' },
+  { e: '🐼', bg: '#D3F5EA' }, { e: '🌸', bg: '#FFE0EC' }, { e: '⭐', bg: '#FFF0C9' }, { e: '🎧', bg: '#EDE5FF' }
+];
+
+const WX_NICK_POOL = ['微信用户', '顺其自然', '追风的人', '一杯拿铁', '小满', '阿杰', '沐沐', '清风', '小鱼儿', '奥特曼打怪兽', '芝士就是力量', '每天都要开心', '淡淡的风', '星河滚烫', '月亮邮递员'];
 
 Page({
   data: {
@@ -9,11 +20,18 @@ Page({
     themes: store.THEMES.map(t => ({ id: t.id, name: t.name, sub: t.sub, bg: t.bg ? t.bg : '' })),
     session: null,
     heroBg: '',
-    showSettings: false
+    showSettings: false,
+    unread: 0,
+
+    // 改名弹窗
+    showNick: false,
+    nickInput: '',
+    // 头像选择弹窗
+    showAvatarPick: false,
+    avList: AV_LIST
   },
 
   onLoad() {
-    // 补足主题色块（THEMES 里有 bg 字段的是 Web 渐变；这里用纯色近似）
     const swatches = {
       default: 'linear-gradient(135deg,#FF5C8A,#7C5CFF,#00C9A7)',
       fresh: 'linear-gradient(135deg,#9CBFA3,#82A98C,#B0C9B5)',
@@ -24,9 +42,7 @@ Page({
       sunny: 'linear-gradient(135deg,#FFB165,#F08B4A,#FFCE86)',
       lime: 'linear-gradient(135deg,#8AD4A6,#63BE93,#BCE0A0)'
     };
-    this.setData({
-      themes: store.THEMES.map(t => ({ id: t.id, name: t.name, sub: t.sub, bg: swatches[t.id] }))
-    });
+    this.setData({ themes: store.THEMES.map(t => ({ id: t.id, name: t.name, sub: t.sub, bg: swatches[t.id] })) });
   },
 
   onShow() { this.refresh(); },
@@ -39,38 +55,47 @@ Page({
       theme,
       themeName: t.name,
       session: store.getSession(),
-      heroBg: store.getHeroBg()
+      heroBg: store.getHeroBg(),
+      unread: cloud.inboxUnread()
     });
+  },
+
+  // 生成一个避开社区占用昵称的模拟微信昵称
+  wxNick() {
+    const taken = cloud.takenNames();
+    const avail = WX_NICK_POOL.filter(function (n) { return !taken[n]; });
+    const pool = avail.length ? avail : ['微信用户_' + Math.floor(100 + Math.random() * 900)];
+    return pool[Math.floor(Math.random() * pool.length)];
   },
 
   // 微信头像选择（chooseAvatar 返回临时路径）
   onChooseAvatar(e) {
     const avatarUrl = e.detail.avatarUrl;
-    const s = store.getSession() || { nick: '微信用户' };
-    s.avatar = avatarUrl;
+    const s = store.getSession() || { user: 'wx_' + Date.now(), nick: '微信用户' };
+    s.avatar = avatarUrl; s.avEmoji = ''; s.avBg = '';
     store.setSession(s);
+    cloud.syncMyAvatar();
+    this.closeAvatarPick();
     this.refresh();
     wx.showToast({ title: '头像已更新', icon: 'success' });
   },
 
-  // 昵称输入：点击昵称区进入输入
-  changeAvatar() {
-    this.onChooseAvatar({ detail: { avatarUrl: '' } });
-    // 引导用户点上方头像按钮
-    wx.showToast({ title: '请点击上方头像按钮选择', icon: 'none' });
-  },
-
-  // 授权登录：弹出昵称输入，确认后建立会话
+  // 授权登录：带出模拟微信昵称（可改），校验不占用社区昵称
   login() {
+    const self = this;
     wx.showModal({
       title: '获取昵称',
       editable: true,
-      placeholderText: '请输入你的昵称',
+      placeholderText: this.wxNick(),
       success: (r) => {
         if (!r.confirm) return;
-        const nick = (r.content || '').trim() || '微信用户';
-        store.setSession({ nick, avatar: '' });
-        this.refresh();
+        const nick = (r.content || '').trim() || self.wxNick();
+        if (cloud.nickTaken(nick)) {
+          wx.showToast({ title: '昵称「' + nick + '」已被社区成员使用', icon: 'none' });
+          return;
+        }
+        store.setSession({ user: 'wx_' + Date.now(), nick: nick, avatar: '', avEmoji: '', avBg: '' });
+        self.refresh();
         wx.showToast({ title: '登录成功，欢迎 ' + nick, icon: 'success' });
       }
     });
@@ -90,6 +115,57 @@ Page({
     });
   },
 
+  // 修改昵称
+  openNick() {
+    const s = store.getSession();
+    if (!s) { this.login(); return; }
+    this.setData({ showNick: true, nickInput: s.nick || s.user || '' });
+  },
+  closeNick() { this.setData({ showNick: false }); },
+  onNickInput(e) { this.setData({ nickInput: e.detail.value }); },
+  saveNick() {
+    const s = store.getSession(); if (!s) return;
+    const newName = (this.data.nickInput || '').trim();
+    if (!newName) { wx.showToast({ title: '昵称不能为空', icon: 'none' }); return; }
+    if (/\s{2,}/.test(newName)) { wx.showToast({ title: '昵称不能有连续空格', icon: 'none' }); return; }
+    const oldName = s.nick || s.user || '我';
+    if (newName !== oldName && cloud.nickTaken(newName)) {
+      wx.showToast({ title: '昵称「' + newName + '」已被社区成员使用', icon: 'none' }); return;
+    }
+    s.nick = newName; store.setSession(s);
+    cloud.renameInData(oldName, newName);
+    this.setData({ showNick: false });
+    this.refresh();
+    wx.showToast({ title: '昵称已修改为「' + newName + '」', icon: 'success' });
+  },
+
+  // 头像选择器
+  openAvatarPick() {
+    if (!store.getSession()) { wx.showToast({ title: '请先登录', icon: 'none' }); return; }
+    this.setData({ showAvatarPick: true });
+  },
+  closeAvatarPick() { this.setData({ showAvatarPick: false }); },
+  pickAvatar(e) {
+    const p = AV_LIST[Number(e.currentTarget.dataset.i)]; if (!p) return;
+    const s = store.getSession(); if (!s) return;
+    s.avatar = ''; s.avEmoji = p.e; s.avBg = p.bg;
+    store.setSession(s);
+    cloud.syncMyAvatar();
+    this.closeAvatarPick();
+    this.refresh();
+    wx.showToast({ title: '头像已更新', icon: 'success' });
+  },
+  uploadAvatar() {
+    // 通过 chooseAvatar（仅 button open-type 可用），引导点击微信头像按钮
+    wx.showToast({ title: '请用上方「微信头像」按钮上传', icon: 'none' });
+  },
+
+  // 查看共享消息
+  goInbox() {
+    wx.switchTab({ url: '/pages/cloud/cloud' });
+  },
+
+  // 设置面板
   openSettings() { this.setData({ showSettings: true }); },
   closeSettings() { this.setData({ showSettings: false }); },
   noop() {},
@@ -107,19 +183,10 @@ Page({
       sourceType: ['album', 'camera'],
       success: (res) => {
         const temp = res.tempFiles[0].tempFilePath;
-        // 持久保存到本地，避免临时路径失效
         wx.saveFile({
           tempFilePath: temp,
-          success: (saved) => {
-            store.setHeroBg(saved.savedFilePath);
-            this.refresh();
-            wx.showToast({ title: '顶部背景已更新', icon: 'success' });
-          },
-          fail: () => {
-            store.setHeroBg(temp);
-            this.refresh();
-            wx.showToast({ title: '顶部背景已更新', icon: 'success' });
-          }
+          success: (saved) => { store.setHeroBg(saved.savedFilePath); this.refresh(); wx.showToast({ title: '顶部背景已更新', icon: 'success' }); },
+          fail: () => { store.setHeroBg(temp); this.refresh(); wx.showToast({ title: '顶部背景已更新', icon: 'success' }); }
         });
       }
     });
