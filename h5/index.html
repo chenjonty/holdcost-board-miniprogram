@@ -2096,6 +2096,8 @@ function openDetail(id){
     var expLine=ei?('<div style="margin-top:6px;font-weight:700;color:'+(ei.expired?'#E6316C':'#009E85')+'">'+(ei.expired?'⚠️ 已于 '+ei.date+' 过期':'✅ '+ei.date+' 到期 · 还剩 '+ei.days+' 天')+'</div>'):'';
     document.getElementById('dMini').innerHTML='<div class="dh"><span>🔢 按次摊销</span><span style="color:'+d.c+'">每次 '+fmt2(amort(d))+'</span></div><div style="font-size:12px;color:#9489AD;line-height:1.6">按使用次数均摊，用得越多每次成本越低。已使用 '+d.uses+' 次，累计花费 '+fmt(d.price)+'。'+expLine+'</div>';
   }
+  // 按钮按类型区分：按次=确定(关闭)，按天=编辑(进入编辑)
+  document.getElementById('dEdit').textContent=d.type==='day'?'✏️ 编辑':'✓ 确定';
   document.getElementById('detailMask').classList.add('show');
 }
 // 详情内增减使用次数（按次物品）
@@ -2111,7 +2113,12 @@ window.changeUses=function(delta){
 function closeDetail(){document.getElementById('detailMask').classList.remove('show');detailId=null}
 document.getElementById('detailMask').onclick=function(e){if(e.target===this)closeDetail()};
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDetail()});
-document.getElementById('dEdit').onclick=function(){closeDetail()};
+document.getElementById('dEdit').onclick=function(){
+  if(!detailId)return;
+  var d=items.find(function(x){return x.id===detailId});
+  if(d&&d.type==='day'){var id=detailId;closeDetail();switchTab('add');startEdit(id)}
+  else closeDetail();
+};
 document.getElementById('dDelete').onclick=function(){
   if(!detailId)return;var id=detailId;var d=items.find(function(x){return x.id===id});
   if(!d||!confirm('确定删除 "'+d.name+'" 吗？此操作不可撤销。'))return;
