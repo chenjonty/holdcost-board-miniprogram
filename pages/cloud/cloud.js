@@ -38,6 +38,7 @@ Page({
     shareProof: '',
     shareProofCheck: null,
     shareAmount: '',
+    shareOcr: null,
 
     // 认证弹窗
     showVerify: false,
@@ -49,6 +50,7 @@ Page({
     verifyResult: '',
     verifyAmt: '',
     verifyReal: '',
+    verifyOcr: null,
 
     // 消息弹窗
     showInbox: false,
@@ -164,7 +166,7 @@ Page({
       const dc = it.type === 'time' ? ('¥' + Number(it.price).toLocaleString('zh-CN') + ' · 已用 ' + (it.uses || 0) + ' 次') : ('¥' + Number(it.price).toLocaleString('zh-CN') + ' · 持有 ' + store.daysFrom(it.date) + ' 天');
       return { idx: i, name: it.name, desc: dc, icon: it.icon, ico: cloud.ICO[it.icon] || '📦', icbg: cloud.ICBG[it.icon] || '#EFEAF8' };
     });
-    this.setData({ showShare: true, pickList: pickList, selIdx: -1, shareVerifyOn: false, shareProof: '', shareProofCheck: null, shareAmount: '' });
+    this.setData({ showShare: true, pickList: pickList, selIdx: -1, shareVerifyOn: false, shareProof: '', shareProofCheck: null, shareAmount: '', shareOcr: null });
   },
   closeShare() { this.setData({ showShare: false }); },
   pickDevice(e) { this.setData({ selIdx: Number(e.currentTarget.dataset.i) }); },
@@ -175,12 +177,14 @@ Page({
       count: 1, mediaType: ['image'], sourceType: ['album', 'camera'],
       success: (res) => {
         const path = res.tempFiles[0].tempFilePath;
-        this.setData({ shareProof: path, shareProofCheck: { checking: true }, shareAmount: '' });
+        this.setData({ shareProof: path, shareProofCheck: { checking: true }, shareAmount: '', shareOcr: null });
         this.checkProof(path, 'share');
       }
     });
   },
   onShareAmount(e) { this.setData({ shareAmount: e.detail.value }); },
+  startShareOcr() { this.startOcr('share'); },
+  startVerifyOcr() { this.startOcr('verify'); },
 
   confirmShare() {
     const idx = this.data.selIdx, items = store.loadItems(), it = items[idx];
@@ -188,11 +192,12 @@ Page({
     let okVerified = false;
     if (this.data.shareVerifyOn) {
       if (!this.data.shareProof) { wx.showToast({ title: '请先上传订单凭证截图', icon: 'none' }); return; }
-      const c = this.data.shareProofCheck;
-      if (!c || c.checking) { wx.showToast({ title: '正在检测凭证，请稍候', icon: 'none' }); return; }
-      if (!c.valid) { wx.showToast({ title: '凭证未通过：' + c.reason, icon: 'none' }); return; }
+      const ocr = this.data.shareOcr;
+      if (!ocr) { wx.showToast({ title: '请先点击「开始 OCR 识别」', icon: 'none' }); return; }
+      if (ocr.busy) { wx.showToast({ title: 'OCR 正在识别，请稍候', icon: 'none' }); return; }
+      if (ocr.fail) { wx.showToast({ title: '未识别到有效金额，无法认证', icon: 'none' }); return; }
       const amtRaw = (this.data.shareAmount || '').trim();
-      if (!amtRaw) { wx.showToast({ title: '请填写凭证上的实付金额', icon: 'none' }); return; }
+      if (!amtRaw) { wx.showToast({ title: '请确认识别到的实付金额', icon: 'none' }); return; }
       if (/\.\d{3,}$/.test(amtRaw)) { wx.showToast({ title: '金额最多保留两位小数', icon: 'none' }); return; }
       const amt = parseFloat(amtRaw), real = Number(it.price);
       if (Math.abs(amt - real) > 0.01) {
@@ -223,7 +228,7 @@ Page({
 
   openVerify(e) {
     const id = (e && e.currentTarget && e.currentTarget.dataset.id) || (this.data.detail && this.data.detail.id); if (!id) return;
-    this.setData({ showVerify: true, verifyTargetId: id, verifyProof: '', verifyCheck: null, verifyAmount: '', verifyResult: '', verifyBusy: false });
+    this.setData({ showVerify: true, verifyTargetId: id, verifyProof: '', verifyCheck: null, verifyAmount: '', verifyResult: '', verifyBusy: false, verifyOcr: null });
   },
   closeVerify() { this.setData({ showVerify: false }); },
   chooseVerifyProof() {
@@ -231,7 +236,7 @@ Page({
       count: 1, mediaType: ['image'], sourceType: ['album', 'camera'],
       success: (res) => {
         const path = res.tempFiles[0].tempFilePath;
-        this.setData({ verifyProof: path, verifyCheck: { checking: true }, verifyAmount: '', verifyResult: '' });
+        this.setData({ verifyProof: path, verifyCheck: { checking: true }, verifyAmount: '', verifyResult: '', verifyOcr: null });
         this.checkProof(path, 'verify');
       }
     });
@@ -315,14 +320,77 @@ Page({
     this.setData(target === 'share' ? { shareProofCheck: res } : { verifyCheck: res });
   },
 
+  // ===== 第二种方案：云开发 + OCR 云函数（模拟流程）=====
+  // 上传凭证 → 云函数调 OCR → 提取文字清单（实付款高亮）→ 金额核对
+  // 目标价格取自：分享=所选设备购买价；认证=目标分享价
+  startOcr(target) {
+    const isShare = target === 'share';
+    const check = isShare ? this.data.shareProofCheck : this.data.verifyCheck;
+    if (!check || check.checking) { wx.showToast({ title: '请先上传凭证并等待检测', icon: 'none' }); return; }
+
+    // 目标金额
+    let real = 0, deviceName = '设备';
+    if (isShare) {
+      const it = store.loadItems()[this.data.selIdx];
+      if (!it) { wx.showToast({ title: '请先选择设备', icon: 'none' }); return; }
+      real = Number(it.price) || 0; deviceName = it.name;
+    } else {
+      const sh = cloud.findShare(this.data.verifyTargetId);
+      real = sh ? Number(sh.price) || 0 : 0; deviceName = sh ? sh.device : '设备';
+    }
+
+    const fake = !check.valid; // 凭证图像未通过 → OCR 判为无有效金额
+    const steps = ['① 上传图片到云存储', '② 云函数调用 OCR 接口', '③ 提取文字并定位金额', '④ 金额与价格核对'];
+    const ocr = { busy: true, stage: 0, steps: steps.map(t => ({ t, done: false })), fail: false, lines: [], amt: '' };
+    this.setData(isShare ? { shareOcr: ocr } : { verifyOcr: ocr });
+
+    const self = this;
+    const failAt = fake ? 3 : 4; // 前 3 步：假凭证在第 3 步失败
+    let i = 0;
+    function tick() {
+      if (i < failAt) {
+        ocr.steps[i].done = true;
+        ocr.stage = i + 1;
+        self.setData(isShare ? { shareOcr: Object.assign({}, ocr) } : { verifyOcr: Object.assign({}, ocr) });
+        i++;
+        setTimeout(tick, 520);
+      } else {
+        ocr.busy = false;
+        if (fake) {
+          ocr.fail = true;
+          ocr.lines = [{ k: '识别结果', v: '未识别到有效金额 · 请上传真实订单截图', hl: false }];
+          self.setData(isShare ? { shareOcr: Object.assign({}, ocr), shareAmount: '' } : { verifyOcr: Object.assign({}, ocr), verifyAmount: '' });
+          wx.showToast({ title: '未提取到金额，无法认证', icon: 'none' });
+        } else {
+          // 模拟 OCR 识别结果：实付款 = 目标价格（示例演示），用户可微调
+          const orderNo = '2026' + String(Date.now()).slice(-11);
+          ocr.lines = [
+            { k: '商品名称', v: deviceName, hl: false },
+            { k: '数量', v: '1', hl: false },
+            { k: '实付款', v: '¥' + real.toFixed(2), hl: true },
+            { k: '订单号', v: orderNo, hl: false },
+            { k: '支付方式', v: '微信支付', hl: false }
+          ];
+          ocr.amt = real.toFixed(2);
+          self.setData(isShare
+            ? { shareOcr: Object.assign({}, ocr), shareAmount: real.toFixed(2) }
+            : { verifyOcr: Object.assign({}, ocr), verifyAmount: real.toFixed(2) });
+          wx.showToast({ title: 'OCR 识别完成 · 已提取金额', icon: 'success' });
+        }
+      }
+    }
+    setTimeout(tick, 400);
+  },
+
   submitVerify() {
     const id = this.data.verifyTargetId;
     if (!id || !this.data.verifyProof) { wx.showToast({ title: '请先上传订单凭证', icon: 'none' }); return; }
-    const c = this.data.verifyCheck;
-    if (!c || c.checking) { wx.showToast({ title: '正在检测图片，请稍候', icon: 'none' }); return; }
-    if (!c.valid) { wx.showToast({ title: '凭证图片无效：' + c.reason, icon: 'none' }); return; }
+    const ocr = this.data.verifyOcr;
+    if (!ocr) { wx.showToast({ title: '请先点击「开始 OCR 识别」', icon: 'none' }); return; }
+    if (ocr.busy) { wx.showToast({ title: 'OCR 正在识别，请稍候', icon: 'none' }); return; }
+    if (ocr.fail) { wx.showToast({ title: '未识别到有效金额，无法认证', icon: 'none' }); return; }
     const amtRaw = (this.data.verifyAmount || '').trim();
-    if (!amtRaw) { wx.showToast({ title: '请填写凭证上的实付金额', icon: 'none' }); return; }
+    if (!amtRaw) { wx.showToast({ title: '请确认识别到的实付金额', icon: 'none' }); return; }
     if (/\.\d{3,}$/.test(amtRaw)) { wx.showToast({ title: '金额最多保留两位小数', icon: 'none' }); return; }
     const amt = parseFloat(amtRaw), sh = cloud.findShare(id), real = sh ? Number(sh.price) : 0;
     this.setData({ verifyBusy: true, verifyResult: 'scanning' });
@@ -341,7 +409,7 @@ Page({
       wx.showToast({ title: '认证成功 · 已加订单已验标识', icon: 'success' });
     }, 900);
   },
-  reVerify() { this.setData({ verifyProof: '', verifyCheck: null, verifyAmount: '', verifyResult: '', verifyBusy: false }); },
+  reVerify() { this.setData({ verifyProof: '', verifyCheck: null, verifyAmount: '', verifyResult: '', verifyBusy: false, verifyOcr: null }); },
 
   openInbox() { this.setData({ showInbox: true, inbox: cloud.inboxList() }); },
   closeInbox() { this.setData({ showInbox: false }); },

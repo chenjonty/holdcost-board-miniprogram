@@ -182,11 +182,26 @@
       <view wx:if="{{shareProofCheck&&shareProofCheck.checking}}" class="vf-check">🔍 正在检测凭证图像…</view>
       <view wx:elif="{{shareProofCheck&&!shareProofCheck.checking&&shareProofCheck.valid}}" class="vf-check ok">✅ 图像检测通过 · {{shareProofCheck.detail}}</view>
       <view wx:elif="{{shareProofCheck&&!shareProofCheck.checking&&!shareProofCheck.valid}}" class="vf-check bad">⚠️ 图像检测未通过 · {{shareProofCheck.reason}}</view>
-      <view class="vf-amt" wx:if="{{shareProofCheck&&shareProofCheck.valid}}">
-        <view class="vf-amt-label">凭证上的实付金额（元）*</view>
-        <input class="vf-amt-input" type="digit" value="{{shareAmount}}" bindinput="onShareAmount" placeholder="填写订单截图上的实付金额"/>
-        <view class="vf-amt-tip">需与所选设备购买价核对，一致方可分享</view>
-      </view>
+
+      <!-- 云开发 OCR 识别（第二种方案） -->
+      <block wx:if="{{shareProofCheck&&!shareProofCheck.checking}}">
+        <view class="ocr-start" wx:if="{{!shareOcr}}" bindtap="startShareOcr">🔍 开始云 OCR 识别</view>
+        <block wx:if="{{shareOcr}}">
+          <view class="ocr-steps">
+            <view class="ocr-step {{st.done?'done':''}}" wx:for="{{shareOcr.steps}}" wx:key="t">{{st.t}}{{st.done?' ✓':''}}</view>
+          </view>
+          <view class="ocr-box" wx:if="{{!shareOcr.busy}}">
+            <view class="ocr-hd">OCR 识别出的文字 <text class="ocr-mock">模拟</text></view>
+            <view class="ocr-line {{st.hl?'hl':''}}" wx:for="{{shareOcr.lines}}" wx:key="k"><text>{{st.k}}</text><b>{{st.v}}</b></view>
+          </view>
+          <view class="vf-check bad" wx:if="{{shareOcr.fail}}">⚠️ 未识别到有效金额，请上传真实订单截图</view>
+          <view class="vf-amt" wx:if="{{!shareOcr.busy&&!shareOcr.fail}}">
+            <view class="vf-amt-label">识别到的实付金额（元，可微调）*</view>
+            <input class="vf-amt-input" type="digit" value="{{shareAmount}}" bindinput="onShareAmount" placeholder="确认识别金额"/>
+            <view class="vf-amt-tip">需与所选设备购买价核对，一致方可分享</view>
+          </view>
+        </block>
+      </block>
     </view>
 
     <view class="sh-confirm" bindtap="confirmShare">确认分享</view>
@@ -218,11 +233,26 @@
       <view wx:if="{{verifyCheck&&verifyCheck.checking}}" class="vf-check">🔍 正在检测凭证图像…</view>
       <view wx:elif="{{verifyCheck&&!verifyCheck.checking&&verifyCheck.valid}}" class="vf-check ok">✅ 图像检测通过 · {{verifyCheck.detail}}</view>
       <view wx:elif="{{verifyCheck&&!verifyCheck.checking&&!verifyCheck.valid}}" class="vf-check bad">⚠️ 图像检测未通过 · {{verifyCheck.reason}}</view>
-      <view class="vf-amt" wx:if="{{verifyCheck&&verifyCheck.valid}}">
-        <view class="vf-amt-label">凭证上的实付金额（元）*</view>
-        <input class="vf-amt-input" type="digit" value="{{verifyAmount}}" bindinput="onVerifyAmount" placeholder="填写订单截图上的实付金额"/>
-      </view>
-      <view class="sh-confirm" wx:if="{{verifyCheck&&verifyCheck.valid}}" bindtap="submitVerify">提交核验</view>
+
+      <!-- 云开发 OCR 识别（第二种方案） -->
+      <block wx:if="{{verifyCheck&&!verifyCheck.checking}}">
+        <view class="ocr-start" wx:if="{{!verifyOcr}}" bindtap="startVerifyOcr">🔍 开始云 OCR 识别</view>
+        <block wx:if="{{verifyOcr}}">
+          <view class="ocr-steps">
+            <view class="ocr-step {{st.done?'done':''}}" wx:for="{{verifyOcr.steps}}" wx:key="t">{{st.t}}{{st.done?' ✓':''}}</view>
+          </view>
+          <view class="ocr-box" wx:if="{{!verifyOcr.busy}}">
+            <view class="ocr-hd">OCR 识别出的文字 <text class="ocr-mock">模拟</text></view>
+            <view class="ocr-line {{st.hl?'hl':''}}" wx:for="{{verifyOcr.lines}}" wx:key="k"><text>{{st.k}}</text><b>{{st.v}}</b></view>
+          </view>
+          <view class="vf-check bad" wx:if="{{verifyOcr.fail}}">⚠️ 未识别到有效金额，请上传真实订单截图</view>
+          <view class="vf-amt" wx:if="{{!verifyOcr.busy&&!verifyOcr.fail}}">
+            <view class="vf-amt-label">识别到的实付金额（元，可微调）*</view>
+            <input class="vf-amt-input" type="digit" value="{{verifyAmount}}" bindinput="onVerifyAmount" placeholder="确认识别金额"/>
+          </view>
+          <view class="sh-confirm" wx:if="{{!verifyOcr.busy&&!verifyOcr.fail}}" bindtap="submitVerify">核对金额并认证</view>
+        </block>
+      </block>
     </block>
   </view>
 </view>
