@@ -91,6 +91,9 @@ page.theme-lime {
 }
 .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
 .hero-shade { position: absolute; inset: 0; background: rgba(0,0,0,0.3); z-index: 0; }
+.hero.hero-bgon .hero-h1, .hero.hero-bgon .hero-p, .hero.hero-bgon .hero-badge { color: #fff; text-shadow: 0 2rpx 8rpx rgba(0,0,0,0.4); }
+.hero-bg.fit-stretch { width: 100%; height: 100%; }
+.hero-bg.fit-center { width: 100%; height: 100%; object-fit: contain; }
 
 .btn-primary {
   display: flex; align-items: center; justify-content: center;

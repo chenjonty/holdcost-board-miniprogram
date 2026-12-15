@@ -1,5 +1,14 @@
 <view class="page-wrap {{themeCls}}">
 
+  <!-- 顶部横幅（可换背景，与数据看板一致） -->
+  <view class="hero {{heroBg?'hero-bgon':''}}">
+    <image wx:if="{{heroBg}}" src="{{heroBg}}" class="hero-bg {{heroFit==='stretch'?'fit-stretch':(heroFit==='center'?'fit-center':'')}}" mode="{{heroFit==='stretch'?'scaleToFill':(heroFit==='center'?'aspectFit':'aspectFill')}}"/>
+    <view wx:if="{{heroBg}}" class="hero-shade"></view>
+    <view class="hero-h1">✨ 我的设备 · 持有成本看板</view>
+    <view class="hero-p">把每件物品的购买价格，按持有天数或使用次数均摊，看清它每天/每次到底花你多少钱</view>
+    <view class="hero-badge">📅 数据截至今天</view>
+  </view>
+
   <!-- 模式切换 -->
   <view class="mode-tabs">
     <view class="mode-tab {{mode==='preset'?'on':''}}" data-mode="preset" bindtap="setMode">🎯 选择添加</view>

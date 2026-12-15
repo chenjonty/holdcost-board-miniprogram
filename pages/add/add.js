@@ -15,6 +15,8 @@ const VALID_UNITS = [
 Page({
   data: {
     themeCls: '',
+    heroBg: '',
+    heroFit: 'cover',
     mode: 'preset',
     selIcon: 'phone',
     presets: [],
@@ -52,6 +54,8 @@ Page({
   onShow() {
     this.setData({
       themeCls: store.themeClass(),
+      heroBg: store.getHeroBg(),
+      heroFit: store.getHeroBgFit(),
       items: store.loadItems().map(d => Object.assign({}, d))
     });
     this.rebuildSortTargets();
