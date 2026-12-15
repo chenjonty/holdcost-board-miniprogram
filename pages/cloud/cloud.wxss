@@ -180,3 +180,4 @@
 .ocr-line b { color: var(--ink); }
 .ocr-line.hl { background: #FFF3D6; margin: 4rpx -8rpx; padding: 8rpx; border-radius: 10rpx; }
 .ocr-line.hl b { color: #E08900; font-weight: 800; }
+.ocr-mock.real { color: #0A9B6C; background: #DFF7EC; }

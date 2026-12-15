@@ -191,7 +191,7 @@
             <view class="ocr-step {{st.done?'done':''}}" wx:for="{{shareOcr.steps}}" wx:key="t">{{st.t}}{{st.done?' ✓':''}}</view>
           </view>
           <view class="ocr-box" wx:if="{{!shareOcr.busy}}">
-            <view class="ocr-hd">OCR 识别出的文字 <text class="ocr-mock">模拟</text></view>
+            <view class="ocr-hd">OCR 识别出的文字 <text class="ocr-mock {{shareOcr.real?'real':''}}">{{shareOcr.real?'云 OCR 真实识别':'模拟 · 未部署云函数'}}</text></view>
             <view class="ocr-line {{st.hl?'hl':''}}" wx:for="{{shareOcr.lines}}" wx:key="k"><text>{{st.k}}</text><b>{{st.v}}</b></view>
           </view>
           <view class="vf-check bad" wx:if="{{shareOcr.fail}}">⚠️ 未识别到有效金额，请上传真实订单截图</view>
@@ -242,7 +242,7 @@
             <view class="ocr-step {{st.done?'done':''}}" wx:for="{{verifyOcr.steps}}" wx:key="t">{{st.t}}{{st.done?' ✓':''}}</view>
           </view>
           <view class="ocr-box" wx:if="{{!verifyOcr.busy}}">
-            <view class="ocr-hd">OCR 识别出的文字 <text class="ocr-mock">模拟</text></view>
+            <view class="ocr-hd">OCR 识别出的文字 <text class="ocr-mock {{verifyOcr.real?'real':''}}">{{verifyOcr.real?'云 OCR 真实识别':'模拟 · 未部署云函数'}}</text></view>
             <view class="ocr-line {{st.hl?'hl':''}}" wx:for="{{verifyOcr.lines}}" wx:key="k"><text>{{st.k}}</text><b>{{st.v}}</b></view>
           </view>
           <view class="vf-check bad" wx:if="{{verifyOcr.fail}}">⚠️ 未识别到有效金额，请上传真实订单截图</view>

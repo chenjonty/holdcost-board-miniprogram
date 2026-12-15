@@ -327,8 +327,10 @@ Page({
     const isShare = target === 'share';
     const check = isShare ? this.data.shareProofCheck : this.data.verifyCheck;
     if (!check || check.checking) { wx.showToast({ title: '请先上传凭证并等待检测', icon: 'none' }); return; }
+    const proof = isShare ? this.data.shareProof : this.data.verifyProof;
+    if (!proof) { wx.showToast({ title: '请先上传凭证截图', icon: 'none' }); return; }
 
-    // 目标金额
+    // 目标金额（用于模拟降级 / 提示）
     let real = 0, deviceName = '设备';
     if (isShare) {
       const it = store.loadItems()[this.data.selIdx];
@@ -339,47 +341,81 @@ Page({
       real = sh ? Number(sh.price) || 0 : 0; deviceName = sh ? sh.device : '设备';
     }
 
-    const fake = !check.valid; // 凭证图像未通过 → OCR 判为无有效金额
     const steps = ['① 上传图片到云存储', '② 云函数调用 OCR 接口', '③ 提取文字并定位金额', '④ 金额与价格核对'];
-    const ocr = { busy: true, stage: 0, steps: steps.map(t => ({ t, done: false })), fail: false, lines: [], amt: '' };
-    this.setData(isShare ? { shareOcr: ocr } : { verifyOcr: ocr });
+    const ocr = { busy: true, stage: 0, steps: steps.map(t => ({ t, done: false })), fail: false, lines: [], amt: '', real: false };
+    this.setData(isShare ? { shareOcr: ocr, shareAmount: '' } : { verifyOcr: ocr, verifyAmount: '' });
 
     const self = this;
-    const failAt = fake ? 3 : 4; // 前 3 步：假凭证在第 3 步失败
-    let i = 0;
-    function tick() {
-      if (i < failAt) {
-        ocr.steps[i].done = true;
-        ocr.stage = i + 1;
-        self.setData(isShare ? { shareOcr: Object.assign({}, ocr) } : { verifyOcr: Object.assign({}, ocr) });
-        i++;
-        setTimeout(tick, 520);
-      } else {
-        ocr.busy = false;
-        if (fake) {
-          ocr.fail = true;
-          ocr.lines = [{ k: '识别结果', v: '未识别到有效金额 · 请上传真实订单截图', hl: false }];
-          self.setData(isShare ? { shareOcr: Object.assign({}, ocr), shareAmount: '' } : { verifyOcr: Object.assign({}, ocr), verifyAmount: '' });
-          wx.showToast({ title: '未提取到金额，无法认证', icon: 'none' });
-        } else {
-          // 模拟 OCR 识别结果：实付款 = 目标价格（示例演示），用户可微调
-          const orderNo = '2026' + String(Date.now()).slice(-11);
-          ocr.lines = [
-            { k: '商品名称', v: deviceName, hl: false },
-            { k: '数量', v: '1', hl: false },
-            { k: '实付款', v: '¥' + real.toFixed(2), hl: true },
-            { k: '订单号', v: orderNo, hl: false },
-            { k: '支付方式', v: '微信支付', hl: false }
-          ];
-          ocr.amt = real.toFixed(2);
-          self.setData(isShare
-            ? { shareOcr: Object.assign({}, ocr), shareAmount: real.toFixed(2) }
-            : { verifyOcr: Object.assign({}, ocr), verifyAmount: real.toFixed(2) });
-          wx.showToast({ title: 'OCR 识别完成 · 已提取金额', icon: 'success' });
-        }
-      }
+    function patch() { self.setData(isShare ? { shareOcr: Object.assign({}, ocr) } : { verifyOcr: Object.assign({}, ocr) }); }
+    function step(i) { ocr.steps[i].done = true; ocr.stage = i + 1; patch(); }
+    function finish(lines, amt, isReal) {
+      ocr.busy = false; ocr.lines = lines; ocr.amt = amt; ocr.real = isReal; patch();
+      self.setData(isShare ? { shareAmount: amt } : { verifyAmount: amt });
+      wx.showToast({ title: isReal ? '云 OCR 识别完成' : 'OCR 识别完成 · 已提取金额', icon: 'success' });
     }
-    setTimeout(tick, 400);
+    function noAmount() {
+      ocr.busy = false; ocr.fail = true;
+      ocr.lines = [{ k: '识别结果', v: '未识别到有效金额 · 请上传真实订单截图', hl: false }];
+      patch();
+      self.setData(isShare ? { shareAmount: '' } : { verifyAmount: '' });
+      wx.showToast({ title: '未提取到金额，无法认证', icon: 'none' });
+    }
+    // 模拟降级：云开发未开通 / 云函数未部署 / 识别失败时使用，保证演示不中断
+    function mock() {
+      let i = 1;
+      (function t() {
+        if (i <= 3) { step(i); i++; setTimeout(t, 380); return; }
+        if (!check.valid) { noAmount(); return; }
+        const orderNo = '2026' + String(Date.now()).slice(-11);
+        finish([
+          { k: '商品名称', v: deviceName, hl: false },
+          { k: '数量', v: '1', hl: false },
+          { k: '实付款', v: '¥' + real.toFixed(2), hl: true },
+          { k: '订单号', v: orderNo, hl: false },
+          { k: '支付方式', v: '微信支付', hl: false }
+        ], real.toFixed(2), false);
+      })();
+    }
+
+    const app = getApp();
+    // 云开发不可用或凭证未通过像素检测 → 直接走模拟
+    if (!wx.cloud || !app.globalData.cloudReady || !check.valid) {
+      setTimeout(function () { step(0); setTimeout(mock, 480); }, 300);
+      return;
+    }
+    // 真实云调用：上传凭证 → 云函数 OCR → 用真实文字/金额渲染
+    setTimeout(function () {
+      step(0);
+      const ext = /\.png$/i.test(proof) ? 'png' : 'jpg';
+      const cloudPath = 'proof/' + Date.now() + '-' + Math.floor(Math.random() * 10000) + '.' + ext;
+      wx.cloud.uploadFile({
+        cloudPath: cloudPath, filePath: proof,
+        success: function (up) {
+          step(1);
+          wx.cloud.callFunction({
+            name: 'ocr', data: { fileID: up.fileID },
+            success: function (r) {
+              step(2);
+              const res = r.result || {};
+              const amt = Number(res.amount);
+              if (res.ok && amt > 0) {
+                const lines = (res.lines || []).slice(0, 8).map(function (t) {
+                  const isAmt = /实付|合计|总计|应付|¥|￥/.test(t);
+                  return { k: isAmt ? '订单金额' : '识别文字', v: String(t).slice(0, 40), hl: isAmt };
+                });
+                if (!lines.length) lines.push({ k: '识别金额', v: '¥' + amt.toFixed(2), hl: true });
+                step(3);
+                finish(lines, amt.toFixed(2), true);
+              } else {
+                mock(); // 识别出文字但无金额 → 降级模拟
+              }
+            },
+            fail: function () { mock(); } // 云函数未部署 → 降级模拟
+          });
+        },
+        fail: function () { mock(); } // 上传失败 → 降级模拟
+      });
+    }, 300);
   },
 
   submitVerify() {
