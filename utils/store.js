@@ -1,6 +1,7 @@
 // utils/store.js —— 数据层：默认数据、持久化、成本计算、主题与用户会话
-// 与 Web 版《设备持有成本-可视化看板》保持一致的口径：
+// 与 H5 版《设备持有成本-可视化看板》保持一致的口径：
 //   按天摊销 = 价格 ÷ 持有天数；按次摊销 = 价格 ÷ 使用次数
+// 同步 H5 改造：详情弹窗按次物品可增减使用次数（changeUses）
 
 const ITEMS_KEY = 'holdcost_items_v1';
 const SESSION_KEY = 'holdcost_session_v1';
@@ -185,11 +186,24 @@ function setHeroBg(path) {
   try { path ? wx.setStorageSync(HERO_BG_KEY, path) : wx.removeStorageSync(HERO_BG_KEY); } catch (e) {}
 }
 
+// 按 delta 增减某件「按次」物品的使用次数；最少 1 次，按天物品忽略
+// 返回调整后的次数；无需变更或非法时返回 null
+function changeUses(id, delta) {
+  const items = loadItems();
+  const it = items.find(x => x.id === id);
+  if (!it || it.type === 'day') return null;
+  const nv = (Number(it.uses) || 1) + delta;
+  if (nv < 1) return null;
+  it.uses = nv;
+  saveItems(items);
+  return nv;
+}
+
 module.exports = {
   ITEMS_KEY, SESSION_KEY, THEME_KEY, HERO_BG_KEY,
   ICON_META, ICON_KEYS, CATS, DEFAULT_ITEMS, THEMES,
   refreshToday, enrich, initIfNeeded, loadItems, saveItems,
   daysFrom, amort, fmt, fmt2, fmtDate, summary, categoryStats, insights,
   getSession, setSession, currentTheme, setTheme, themeClass,
-  getHeroBg, setHeroBg
+  getHeroBg, setHeroBg, changeUses
 };
