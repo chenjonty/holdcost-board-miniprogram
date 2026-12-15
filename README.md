@@ -2,7 +2,7 @@
 
 把每件物品的购买价格，按**持有天数**或**使用次数**均摊，看清它每天/每次到底花你多少钱。
 
-本项目是同名 H5 可视化看板（`设备持有成本-可视化看板.html`）的微信小程序版本，功能口径与 H5 版保持一致。
+本项目是同名 H5 可视化看板的微信小程序版本，功能口径与 H5 版保持一致。**H5 在线版源码已收纳在仓库内的 [`h5/`](h5/) 目录，不再单独建仓库维护**（详见 `h5/README.md`）。
 
 ---
 
@@ -44,9 +44,18 @@ miniprogram/
 │   ├── add/                # 添加数据
 │   ├── cloud/              # 云海共享广场
 │   └── me/                 # 我的（登录 + 昵称头像 + 设置）
+├── h5/
+│   ├── index.html          # H5 在线版（主源码同步副本，Node 服务托管）
+│   ├── server.js           # Node 静态托管 + /api/friends 好友云同步接口
+│   ├── package.json        # H5 在线版启动配置（npm start）
+│   ├── cloud.html / ocr-demo.html  # 社区与 OCR 早期原型页
+│   ├── README.md           # H5 在线版说明（在线链接/好友机制/API/部署）
+│   └── 设备持有成本-可视化看板.html  # H5 主源码
 ├── README.md               # 本说明文档
 └── DEMO.md                 # 演示文档
 ```
+
+> H5 在线体验：`https://adf9d750d3d5d53c3.app.workbuddy.host/?sharecode=CFSXVRZFRN&v=invite3`（由 `h5/server.js` 托管，好友关系云端保存）。
 
 ---
 

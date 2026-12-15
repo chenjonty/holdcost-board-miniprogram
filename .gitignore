@@ -2,3 +2,7 @@
 node_modules/
 project.private.config.json
 *.log
+
+# H5 在线版运行时好友数据（含用户昵称，不入库）
+h5/.data/
+h5/node_modules/

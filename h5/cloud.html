@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>云海 · 设备共享社区</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --pink:#FF6B9D;--purple:#7C5CFF;--blue:#5AB0EA;--cyan:#5FC2E8;--mint:#00C9A7;
+  --ink:#2B2740;--sub:#8A83A0;--line:#EDE8F5;--card:#fff;--page:#F4F1FB;
+  --ok:#00A884;--warn:#E8955A;
+}
+html,body{background:#E9E4F5;font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:var(--ink)}
+body{display:flex;justify-content:center;min-height:100vh}
+.phone{width:100%;max-width:430px;min-height:100vh;background:var(--page);position:relative;padding-bottom:130px;box-shadow:0 0 40px rgba(80,60,140,.12)}
+
+/* 云海横幅 */
+.sea{position:relative;overflow:hidden;padding:38px 24px 54px;background:linear-gradient(135deg,#6C7BFF 0%,#7C5CFF 45%,#A76BE8 100%);color:#fff}
+.sea::before,.sea::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.12)}
+.sea::before{width:220px;height:220px;right:-60px;top:-70px}
+.sea::after{width:150px;height:150px;left:-50px;bottom:-70px}
+.cloud{position:absolute;background:rgba(255,255,255,.16);border-radius:50px;filter:blur(.3px)}
+.cloud.a{width:90px;height:26px;left:24px;top:70px}
+.cloud.a::before,.cloud.a::after{content:"";position:absolute;background:rgba(255,255,255,.16);border-radius:50%}
+.cloud.a::before{width:40px;height:40px;left:14px;top:-20px}
+.cloud.a::after{width:30px;height:30px;left:44px;top:-14px}
+.cloud.b{width:70px;height:20px;right:30px;top:120px;opacity:.6}
+.sea-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between}
+.sea-ttl{font-size:26px;font-weight:800;letter-spacing:1px;display:flex;align-items:center;gap:8px}
+.sea-sub{font-size:12px;opacity:.9;margin-top:6px;font-weight:500}
+.sea-share{position:relative;z-index:1;margin-top:22px;display:inline-flex;align-items:center;gap:7px;background:#fff;color:var(--purple);font-size:13px;font-weight:800;padding:11px 18px;border-radius:24px;box-shadow:0 8px 20px rgba(0,0,0,.12)}
+.sea-stats{position:relative;z-index:1;display:flex;gap:22px;margin-top:24px}
+.sea-stats div{display:flex;flex-direction:column}
+.sea-stats b{font-size:19px;font-weight:800}
+.sea-stats span{font-size:11px;opacity:.85;margin-top:2px}
+
+/* 通用卡片 */
+.card{background:var(--card);border-radius:22px;padding:18px 18px;margin:16px 16px 0;box-shadow:0 8px 26px rgba(124,92,255,.07)}
+.sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sec-hd h2{font-size:17px;font-weight:800;display:flex;align-items:center;gap:7px}
+.sec-hd .more{font-size:11px;color:var(--sub)}
+
+/* 榜单切换 */
+.scope-bar{display:flex;align-items:center;justify-content:space-between;background:#F6F2FF;border-radius:14px;padding:5px;margin-bottom:14px}
+.scope-bar .scope-lb{font-size:11px;font-weight:700;color:var(--purple);padding-left:8px;white-space:nowrap}
+.scope-seg{display:flex;gap:3px}
+.scope-opt{font-size:11px;font-weight:700;padding:7px 12px;border-radius:11px;color:var(--sub);transition:.2s;white-space:nowrap}
+.scope-opt.on{background:#fff;color:var(--purple);box-shadow:0 3px 8px rgba(124,92,255,.16)}
+.ranktabs{display:flex;gap:8px;margin-bottom:16px}
+.rtab{flex:1;text-align:center;font-size:12px;font-weight:700;padding:9px 4px;border-radius:14px;background:#F4F1FB;color:var(--sub);transition:.2s;white-space:nowrap}
+.rtab.on{background:linear-gradient(120deg,var(--purple),#9B6BFF);color:#fff;box-shadow:0 6px 14px rgba(124,92,255,.28)}
+.rank-tip{font-size:10.5px;color:var(--warn);background:#FFF4E8;border-radius:10px;padding:8px 10px;margin-bottom:12px;line-height:1.5;display:none}
+.rank-tip.show{display:block}
+
+/* 前三名 */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin-bottom:6px}
+.pod{width:31%;text-align:center;position:relative}
+.pod .pd-av{width:52px;height:52px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:27px;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.pod .pd-rank{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:15px}
+.pod .pd-name{font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pod .pd-cost{font-size:13px;font-weight:800;margin-top:2px}
+.pod .pd-bar{border-radius:12px 12px 0 0;margin-top:8px;display:flex;align-items:flex-start;justify-content:center;padding-top:6px;color:#fff;font-weight:800;font-size:15px}
+.pod.p1 .pd-bar{height:56px;background:linear-gradient(180deg,#FFD76A,#F5A623)}
+.pod.p2 .pd-bar{height:42px;background:linear-gradient(180deg,#D8DEE8,#A8B2C4)}
+.pod.p3 .pd-bar{height:34px;background:linear-gradient(180deg,#F0B98A,#D98B5A)}
+.pod.p1{order:2}.pod.p2{order:1}.pod.p3{order:3}
+
+/* 共享卡片流 */
+.feed{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.share{background:#fff;border-radius:20px;padding:15px 16px;box-shadow:0 6px 20px rgba(124,92,255,.06);border:1px solid #F1EDF9}
+.share-hd{display:flex;align-items:center;gap:10px}
+.av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;flex:0 0 38px;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.uinfo{flex:1;min-width:0}
+.uname{font-size:13px;font-weight:800;display:flex;align-items:center;gap:5px}
+.vbadge{font-size:9px;font-weight:800;padding:2px 6px;border-radius:8px;white-space:nowrap}
+.vbadge.ok{background:#DFF7F0;color:#009E85}
+.vbadge.warn{background:#F2EEF8;color:#9A90AE}
+.utime{font-size:10px;color:var(--sub);margin-top:2px}
+.device{display:flex;align-items:center;gap:12px;margin-top:13px;padding:11px;background:#F8F6FD;border-radius:14px}
+.dico{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:25px;flex:0 0 46px}
+.dmain{flex:1;min-width:0}
+.dname{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dmeta{font-size:10.5px;color:var(--sub);margin-top:3px}
+.dcost{text-align:right;flex:0 0 auto}
+.dcost b{font-size:17px;font-weight:800;color:var(--purple)}
+.dcost span{font-size:10px;color:var(--sub)}
+.share-ft{display:flex;align-items:center;justify-content:space-between;margin-top:11px}
+.note{font-size:11px;color:var(--sub);font-style:italic;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:10px}
+.like{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--sub);flex:0 0 auto}
+.like.on{color:var(--pink)}
+.like svg{width:16px;height:16px}
+
+/* 可信度说明 */
+.legend{margin:16px 16px 0}
+.lg-row{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid #F3EFFA}
+.lg-row:last-child{border-bottom:none}
+.lg-ico{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex:0 0 26px}
+.lg-tx b{font-size:12px;font-weight:800}
+.lg-tx span{font-size:10.5px;color:var(--sub);display:block;margin-top:2px;line-height:1.5}
+
+/* 底部 tab */
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);display:flex;border-top:1px solid var(--line);padding:8px 0 14px;z-index:30;box-shadow:0 -6px 20px rgba(80,60,140,.06)}
+.tab{flex:1;text-align:center;font-size:10px;font-weight:700;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:3px}
+.tab .ti{width:26px;height:26px;display:flex;align-items:center;justify-content:center}
+.tab .ti svg{width:23px;height:23px}
+.tab.on{color:var(--purple)}
+
+/* 弹窗 */
+.mask{position:fixed;inset:0;background:rgba(30,22,55,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:430px;background:#fff;border-radius:26px 26px 0 0;padding:24px 20px 30px;position:relative;animation:up .25s ease}
+@keyframes up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sheet-x{position:absolute;right:18px;top:16px;font-size:24px;color:var(--sub);line-height:1}
+.sheet-hd{font-size:18px;font-weight:800;margin-bottom:4px}
+.sheet-sub{font-size:11px;color:var(--sub);margin-bottom:16px}
+.pick-item{display:flex;align-items:center;gap:12px;padding:11px;border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+.pick-item .dico{width:42px;height:42px;flex-basis:42px;font-size:23px}
+.pick-item .pinfo{flex:1;min-width:0}
+.pick-item .pinfo b{font-size:13px;font-weight:800}
+.pick-item .pinfo span{font-size:10.5px;color:var(--sub);display:block;margin-top:2px}
+.pick-chk{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:0 0 22px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px}
+.pick-item.sel .pick-chk{background:var(--purple);border-color:var(--purple)}
+.pick-item.sel{background:#F6F2FF;border-color:#D9C9FF}
+.share-btn{width:100%;height:48px;border:none;border-radius:16px;background:linear-gradient(120deg,var(--purple),#9B6BFF);color:#fff;font-size:15px;font-weight:800;margin-top:8px;box-shadow:0 10px 22px rgba(124,92,255,.3)}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:rgba(43,39,64,.94);color:#fff;font-size:12px;padding:11px 18px;border-radius:22px;z-index:80;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+.other-tab{padding:60px 30px;text-align:center;color:var(--sub)}
+.other-tab .oe{font-size:54px}
+.other-tab h3{color:var(--ink);font-size:17px;margin:14px 0 6px}
+.other-tab p{font-size:12px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- ========== 云海 tab ========== -->
+  <div id="page-sea">
+    <div class="sea">
+      <div class="cloud a"></div><div class="cloud b"></div>
+      <div class="sea-top">
+        <div>
+          <div class="sea-ttl">☁️ 云海</div>
+          <div class="sea-sub">看看大家都在用什么 · 真实持有，公开透明</div>
+        </div>
+      </div>
+      <div class="sea-stats">
+        <div><b>1,284</b><span>位分享者</span></div>
+        <div><b>3,506</b><span>件设备</span></div>
+        <div><b>78%</b><span>已认证</span></div>
+      </div>
+      <div class="sea-share" id="shareBtn">📤 分享我的设备</div>
+    </div>
+
+    <!-- 排行榜 -->
+    <div class="card">
+      <div class="sec-hd"><h2>🏆 云海排行榜</h2><span class="more">每 10 分钟更新</span></div>
+      <div class="scope-bar">
+        <span class="scope-lb">📊 排行范围</span>
+        <div class="scope-seg">
+          <div class="scope-opt on" data-scope="all">🌐 所有人</div>
+          <div class="scope-opt" data-scope="friends">👥 仅好友</div>
+        </div>
+      </div>
+      <div class="ranktabs">
+        <div class="rtab on" data-rank="value">💎 性价比榜</div>
+        <div class="rtab" data-rank="durable">⏳ 耐用榜</div>
+        <div class="rtab" data-rank="asset">💰 资产榜</div>
+      </div>
+      <div class="rank-tip" id="rankTip">⚠️ 资产榜最易夸大，仅展示已认证数据，且数值经过脱敏，仅供参考。</div>
+      <div class="podium" id="podium"></div>
+    </div>
+
+    <!-- 共享广场 -->
+    <div class="card" style="padding-bottom:8px">
+      <div class="sec-hd"><h2>🌊 共享广场</h2><span class="more" id="feedCount">按性价比排序</span></div>
+    </div>
+    <div class="feed" id="feed"></div>
+
+    <!-- 可信度说明 -->
+    <div class="card legend">
+      <div class="sec-hd"><h2>🛡️ 为什么数据更可信</h2></div>
+      <div class="lg-row">
+        <div class="lg-ico" style="background:#DFF7F0">✅</div>
+        <div class="lg-tx"><b>订单已验</b><span>上传购买订单截图，系统 OCR 识别金额与日期后认证，数据不可随意篡改。</span></div>
+      </div>
+      <div class="lg-row">
+        <div class="lg-ico" style="background:#E3EEFF">🔢</div>
+        <div class="lg-tx"><b>序列号认证</b><span>设备序列号核验真伪（如手机 IMEI），确保设备真实存在。</span></div>
+      </div>
+      <div class="lg-row">
+        <div class="lg-ico" style="background:#F2EEF8">⚠️</div>
+        <div class="lg-tx"><b>未认证</b><span>用户自填数据，榜单中降权展示并标注，不计入认证榜单。</span></div>
+      </div>
+      <div class="lg-row">
+        <div class="lg-ico" style="background:#FFE0EC">🚩</div>
+        <div class="lg-tx"><b>异常检测 + 举报</b><span>离谱价格、批量灌水会被系统标记；举报核实后降权或清出榜单。</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 其他 tab 占位 ========== -->
+  <div id="page-other" class="other-tab" style="display:none">
+    <div class="oe" id="otherEmoji">📊</div>
+    <h3 id="otherTitle">数据看板</h3>
+    <p id="otherDesc">这是「云海」效果原型，仅展示共享社区 tab。<br>其余功能沿用原有看板。</p>
+  </div>
+
+  <!-- 底栏 -->
+  <div class="tabbar">
+    <div class="tab" data-tab="board"><div class="ti">📊</div>数据看板</div>
+    <div class="tab" data-tab="add"><div class="ti">➕</div>添加数据</div>
+    <div class="tab on" data-tab="sea"><div class="ti">☁️</div>云海</div>
+    <div class="tab" data-tab="me"><div class="ti">👤</div>我的</div>
+  </div>
+
+  <!-- 分享弹窗 -->
+  <div class="mask" id="shareMask" style="display:none">
+    <div class="sheet" id="shareSheet">
+      <div class="sheet-x" id="sheetX">×</div>
+      <div class="sheet-hd">分享我的设备到云海</div>
+      <div class="sheet-sub">选择一件设备公开分享 · 分享后可获得认证入口</div>
+      <div id="pickList"></div>
+      <button class="share-btn" id="confirmShare">确认分享</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+var ICO={phone:'📱',car:'🚗',laptop:'💻',tablet:'📱',cleaner:'🧹',vip:'🏋️',headphone:'🎧',camera:'📷',watch:'⌚',game:'🎮',book:'📚',band:'⌚',kindle:'📖',keyboard:'⌨️'};
+var ICBG={phone:'#D6ECFF',car:'#FFF0C9',laptop:'#D3F5EA',tablet:'#E6DEFF',cleaner:'#D6F3F6',vip:'#FFE2D2',headphone:'#D6F3F6',camera:'#FFE0D2',watch:'#E0E4FF',game:'#F3E5F5',book:'#D6ECFF',band:'#E0E4FF',kindle:'#FFF0C9',keyboard:'#F3E5F5'};
+
+// 模拟共享数据
+var SHARES=[
+  {id:'s1',user:'极客小李',av:'🧑‍💻',avbg:'#D6ECFF',verified:'订单已验',vtype:'ok',friend:true,device:'小米手环8',icon:'band',cat:'数码',price:249,days:780,type:'day',cost:0.32,unit:'/天',likes:128,note:'两年多了一直在用，性价比之王',time:'2 小时前'},
+  {id:'s2',user:'书虫小王',av:'👩‍🎓',avbg:'#FFE0EC',verified:'订单已验',vtype:'ok',friend:true,device:'Kindle Paperwhite',icon:'kindle',cat:'图书',price:898,days:1120,type:'day',cost:0.80,unit:'/天',likes:96,note:'每天不到一块钱，读了两百本书',time:'5 小时前'},
+  {id:'s3',user:'果粉琪琪',av:'👧',avbg:'#E6DEFF',verified:'订单已验',vtype:'ok',friend:false,device:'iPad air3',icon:'tablet',cat:'数码',price:3288,days:2200,type:'day',cost:1.49,unit:'/天',likes:187,note:'六年前的老伙计，还能再战三年',time:'昨天'},
+  {id:'s4',user:'数码小雨',av:'🧑‍💼',avbg:'#D3F5EA',verified:'订单已验',vtype:'ok',friend:true,device:'iPhone16',icon:'phone',cat:'手机',price:5499,days:202,type:'day',cost:27.22,unit:'/天',likes:215,note:'主力机，用得越久日均越低',time:'昨天'},
+  {id:'s5',user:'通勤老张',av:'👨',avbg:'#FFF0C9',verified:'序列号认证',vtype:'ok',friend:false,device:'比亚迪汉',icon:'car',cat:'交通',price:169800,days:880,type:'day',cost:192.95,unit:'/天',likes:342,note:'开了两年多，风雨无阻',time:'2 天前'},
+  {id:'s6',user:'居家喵',av:'🐱',avbg:'#D6F3F6',verified:'未认证',vtype:'warn',friend:true,device:'小米洗地机3Max',icon:'cleaner',cat:'家电',price:1826,uses:4,type:'time',cost:456.5,unit:'/次',likes:43,note:'买来用得少，按次算有点心疼',time:'3 天前'},
+  {id:'s7',user:'健身阿凯',av:'💪',avbg:'#FFE2D2',verified:'未认证',vtype:'warn',friend:false,device:'五年健身卡',icon:'vip',cat:'健身',price:3600,uses:15,type:'time',cost:240,unit:'/次',likes:28,note:'去了15次，平均一次240，血亏',time:'4 天前'},
+  {id:'s8',user:'键盘侠',av:'🧔',avbg:'#F3E5F5',verified:'未认证',vtype:'warn',friend:false,device:'机械键盘',icon:'keyboard',cat:'数码',price:1299,days:30,type:'day',cost:43.3,unit:'/天',likes:12,note:'刚入手的，手感确实不错',time:'5 天前'}
+];
+
+var MY_ITEMS=[
+  {name:'iPhone16',icon:'phone',meta:'¥5,499 · 持有 202 天'},
+  {name:'MacBook air',icon:'laptop',meta:'¥8,077 · 持有 1962 天'},
+  {name:'小米洗地机3Max',icon:'cleaner',meta:'¥1,826 · 已用 4 次'},
+  {name:'五年健身卡',icon:'vip',meta:'¥3,600 · 已用 15 次'}
+];
+
+var rankMode='value';
+var rankScope='all'; // all=所有人 / friends=仅好友
+var liked={};
+var selectedMine=-1;
+
+function heartSvg(on){
+  return '<svg viewBox="0 0 24 24" fill="'+(on?'#FF6B9D':'none')+'" stroke="'+(on?'#FF6B9D':'#B9B2C9')+'" stroke-width="2"><path d="M12 21s-7.5-4.7-9.6-9.2C.8 8.3 3 5 6.5 5c2 0 3.4 1.1 4.2 2.2C11.5 6.1 12.9 5 15 5c3.4 0 5.7 3.3 4.1 6.8C19.5 16.3 12 21 12 21z"/></svg>';
+}
+
+function sorted(){
+  // 先按排行范围过滤：仅好友时只保留 friend 标记的数据
+  var arr=SHARES.filter(function(x){return rankScope!=='friends'||x.friend});
+  if(rankMode==='value') arr.sort(function(a,b){return a.cost-b.cost});
+  else if(rankMode==='durable') arr.sort(function(a,b){return (b.days||0)-(a.days||0)});
+  else arr.sort(function(a,b){return b.price-a.price});
+  return arr;
+}
+
+function renderPodium(){
+  // 资产榜只展示已认证
+  var arr=sorted().filter(function(x){return rankMode!=='asset'||x.vtype==='ok'}).slice(0,3);
+  var colors=['#FFD76A','#D8DEE8','#F0B98A'];
+  var medal=['🥇','🥈','🥉'];
+  var order=[1,0,2];
+  document.getElementById('podium').innerHTML=order.map(function(oi){
+    var x=arr[oi];
+    if(!x) return '<div class="pod"></div>';
+    var cls=['p3','p1','p2'][oi];
+    var val=rankMode==='durable'?((x.days||0)+'天'):rankMode==='asset'?('¥'+(x.price/10000).toFixed(1)+'万'):('¥'+x.cost+x.unit);
+    return '<div class="pod '+cls+'">'+
+      '<div class="pd-rank">'+medal[oi]+'</div>'+
+      '<div class="pd-av" style="background:'+x.avbg+'">'+x.av+'</div>'+
+      '<div class="pd-name">'+x.user+'</div>'+
+      '<div class="pd-cost" style="color:'+colors[oi]+'">'+val+'</div>'+
+      '<div class="pd-bar">'+['3','1','2'][oi]+'</div>'+
+    '</div>';
+  }).join('');
+}
+
+function renderFeed(){
+  var arr=sorted().filter(function(x){return rankMode!=='asset'||x.vtype==='ok'});
+  var scopeTx=rankScope==='friends'?'仅好友 · ':'';
+  var label=scopeTx+(rankMode==='value'?'按性价比排序':rankMode==='durable'?'按持有天数排序':'已认证 · 按资产排序');
+  document.getElementById('feedCount').textContent=label;
+  document.getElementById('feed').innerHTML=arr.map(function(x){
+    var vb=x.vtype==='ok'
+      ?'<span class="vbadge ok">✓ '+x.verified+'</span>'
+      :'<span class="vbadge warn">⚠ 未认证</span>';
+    var dc=x.type==='day'?('持有 '+x.days+' 天'):('已用 '+x.uses+' 次');
+    var isLiked=!!liked[x.id];
+    var likeN=x.likes+(isLiked?1:0);
+    return '<div class="share">'+
+      '<div class="share-hd">'+
+        '<div class="av" style="background:'+x.avbg+'">'+x.av+'</div>'+
+        '<div class="uinfo"><div class="uname">'+x.user+vb+'</div><div class="utime">'+x.time+' · 分享到云海</div></div>'+
+      '</div>'+
+      '<div class="device">'+
+        '<div class="dico" style="background:'+(ICBG[x.icon]||'#EFEAF8')+'">'+(ICO[x.icon]||'📦')+'</div>'+
+        '<div class="dmain"><div class="dname">'+x.device+'</div><div class="dmeta">'+x.cat+' · ¥'+x.price.toLocaleString()+' · '+dc+'</div></div>'+
+        '<div class="dcost"><b>¥'+x.cost+'</b><span>'+x.unit+'</span></div>'+
+      '</div>'+
+      '<div class="share-ft">'+
+        '<div class="note">“'+x.note+'”</div>'+
+        '<div class="like '+(isLiked?'on':'')+'" data-like="'+x.id+'">'+heartSvg(isLiked)+'<span>'+likeN+'</span></div>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+
+function renderAll(){renderPodium();renderFeed();document.getElementById('rankTip').classList.toggle('show',rankMode==='asset')}
+
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show')},1800)}
+
+// 榜单切换
+document.querySelectorAll('.rtab').forEach(function(tab){
+  tab.onclick=function(){
+    document.querySelectorAll('.rtab').forEach(function(t){t.classList.remove('on')});
+    tab.classList.add('on');rankMode=tab.dataset.rank;renderAll();
+  };
+});
+
+// 排行范围切换（所有人 / 仅好友）
+document.querySelectorAll('.scope-opt').forEach(function(opt){
+  opt.onclick=function(){
+    document.querySelectorAll('.scope-opt').forEach(function(o){o.classList.remove('on')});
+    opt.classList.add('on');rankScope=opt.dataset.scope;renderAll();
+    toast(rankScope==='friends'?'已切换为「仅好友」排行':'已切换为「所有人」排行');
+  };
+});
+
+// 点赞（事件委托）
+document.getElementById('feed').addEventListener('click',function(e){
+  var el=e.target.closest('[data-like]');if(!el)return;
+  var id=el.dataset.like;liked[id]=!liked[id];renderFeed();
+});
+
+// 分享弹窗
+function openShare(){document.getElementById('shareMask').style.display='flex';renderPick()}
+function closeShare(){document.getElementById('shareMask').style.display='none'}
+document.getElementById('shareBtn').onclick=openShare;
+document.getElementById('sheetX').onclick=closeShare;
+document.getElementById('shareMask').addEventListener('click',function(e){if(e.target===this)closeShare()});
+
+function renderPick(){
+  document.getElementById('pickList').innerHTML=MY_ITEMS.map(function(it,i){
+    return '<div class="pick-item '+(selectedMine===i?'sel':'')+'" data-pick="'+i+'">'+
+      '<div class="dico" style="background:'+(ICBG[it.icon]||'#EFEAF8')+'">'+(ICO[it.icon]||'📦')+'</div>'+
+      '<div class="pinfo"><b>'+it.name+'</b><span>'+it.meta+'</span></div>'+
+      '<div class="pick-chk">'+(selectedMine===i?'✓':'')+'</div>'+
+    '</div>';
+  }).join('');
+}
+document.getElementById('pickList').addEventListener('click',function(e){
+  var el=e.target.closest('[data-pick]');if(!el)return;
+  selectedMine=+el.dataset.pick;renderPick();
+});
+document.getElementById('confirmShare').onclick=function(){
+  if(selectedMine<0){toast('请先选择一件设备');return}
+  var it=MY_ITEMS[selectedMine];
+  SHARES.unshift({id:'my'+Date.now(),user:'我',av:'🙂',avbg:'#E6DEFF',verified:'未认证',vtype:'warn',device:it.name,icon:it.icon,cat:'数码',price:0,days:1,type:'day',cost:0,unit:'/天',likes:0,note:'刚分享，等待认证',time:'刚刚'});
+  closeShare();selectedMine=-1;renderAll();toast('已分享到云海 · 上传订单凭证可加 V 认证');
+};
+
+// 底部 tab
+var OTHER={board:['📊','数据看板','这是「云海」效果原型，仅展示共享社区 tab。<br>其余功能沿用原有看板。'],add:['➕','添加数据','添加设备功能在原有看板中。<br>云海用于共享你已添加的设备。'],me:['👤','我的','个人中心与认证入口在原有看板中。<br>认证后可让共享数据加 V 展示。']};
+document.querySelectorAll('.tab').forEach(function(tab){
+  tab.onclick=function(){
+    document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('on')});
+    tab.classList.add('on');
+    var k=tab.dataset.tab;
+    if(k==='sea'){document.getElementById('page-sea').style.display='block';document.getElementById('page-other').style.display='none'}
+    else{
+      document.getElementById('page-sea').style.display='none';document.getElementById('page-other').style.display='block';
+      var o=OTHER[k];document.getElementById('otherEmoji').textContent=o[0];document.getElementById('otherTitle').textContent=o[1];document.getElementById('otherDesc').innerHTML=o[2];
+    }
+  };
+});
+
+renderAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>小程序 OCR 认证 · 模拟演示</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#241B3A;background:#EDE7FA}
+body{display:flex;justify-content:center;align-items:flex-start;padding:24px 0}
+.phone{width:430px;max-width:100%;background:#F7F4FF;min-height:900px;position:relative;overflow:hidden;box-shadow:0 24px 70px rgba(80,50,160,.28);border-radius:38px}
+.statusbar{height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-size:12px;font-weight:700;color:#241B3A;background:#F7F4FF}
+.statusbar .sb-r{display:flex;align-items:center;gap:5px;font-size:11px}
+.batt{width:20px;height:10px;border:1.5px solid #241B3A;border-radius:3px;position:relative;padding:1px}
+.batt:after{content:"";position:absolute;right:-3px;top:2px;width:2px;height:4px;background:#241B3A;border-radius:0 2px 2px 0}
+.batt i{display:block;height:100%;width:78%;background:#241B3A;border-radius:1px}
+.navbar{height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#F7F4FF;position:sticky;top:0;z-index:5}
+.navbar .back{font-size:28px;width:30px;color:#241B3A;line-height:1}
+.navtitle{font-size:16px;font-weight:800}
+.capsule{margin-left:auto;display:flex;align-items:center;gap:8px;border:1px solid #DDD3F0;border-radius:18px;height:30px;padding:0 11px;font-size:12px;color:#5B5075;background:rgba(255,255,255,.6)}
+.capsule .dot{width:5px;height:5px;border-radius:50%;background:#5B5075;box-shadow:8px 0 0 #5B5075;margin-right:8px}
+.scroll{padding:6px 16px 40px}
+.demo-banner{display:flex;align-items:center;gap:8px;background:linear-gradient(120deg,#7C5CFF,#A06BFF);color:#fff;border-radius:14px;padding:10px 13px;font-size:11px;font-weight:600;margin-bottom:14px;box-shadow:0 8px 20px rgba(124,92,255,.28)}
+.demo-banner .tag{background:rgba(255,255,255,.22);border-radius:8px;padding:3px 8px;font-size:10px;flex:0 0 auto}
+.card{background:rgba(255,255,255,.94);border-radius:20px;padding:16px;margin-bottom:13px;box-shadow:0 6px 22px rgba(90,60,160,.08)}
+.card-hd{font-size:14px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.card-hd .no{width:20px;height:20px;border-radius:50%;background:#EDE5FF;color:#7C5CFF;font-size:11px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 20px}
+.dev{display:flex;align-items:center;gap:11px;background:#F6F2FF;border-radius:14px;padding:11px}
+.dev .ico{width:44px;height:44px;border-radius:12px;background:#D6ECFF;display:flex;align-items:center;justify-content:center;font-size:24px;flex:0 0 44px}
+.dev .info{flex:1;min-width:0}
+.dev .nm{font-size:14px;font-weight:800}
+.dev .mt{font-size:11px;color:#9489AD;margin-top:3px}
+.badge{font-size:10px;font-weight:700;padding:4px 9px;border-radius:9px;flex:0 0 auto}
+.badge.warn{background:#FFE0EC;color:#E6316C}
+.badge.ok{background:#D9F7F0;color:#009E85}
+.upload{border:2px dashed #D8CCF5;border-radius:14px;padding:24px 12px;text-align:center;color:#9489AD;font-size:12px;cursor:pointer;transition:.2s;background:#FCFAFF}
+.upload:active{background:#F4EEFF}
+.upload b{display:block;font-size:30px;color:#7C5CFF;margin-bottom:6px}
+.upload small{display:block;font-size:10px;margin-top:6px;color:#B4AACB}
+.preview{width:100%;border-radius:12px;margin-top:10px;display:none;border:1px solid #EFE9F8}
+.demo-btns{display:flex;gap:8px;margin-top:10px}
+.demo-btns button{flex:1;border:none;border-radius:11px;padding:9px 4px;font-size:11px;font-weight:700;cursor:pointer;background:#F0EAFF;color:#7C5CFF}
+.demo-btns button:active{transform:scale(.97)}
+.steps{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.step{display:flex;align-items:center;gap:9px;font-size:12px;color:#A79CBF;padding:8px 10px;border-radius:10px;background:#FAF8FF;transition:.3s}
+.step .si{width:20px;height:20px;border-radius:50%;background:#EDE7F8;color:#A79CBF;display:flex;align-items:center;justify-content:center;font-size:11px;flex:0 0 20px;font-weight:800}
+.step.active{background:#F0EAFF;color:#7C5CFF;font-weight:700}
+.step.active .si{background:#7C5CFF;color:#fff}
+.step.done{color:#009E85}
+.step.done .si{background:#D9F7F0;color:#009E85}
+.primary-btn{width:100%;height:46px;border:none;border-radius:14px;background:linear-gradient(120deg,#7C5CFF,#9B6BFF);color:#fff;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 10px 22px rgba(124,92,255,.3)}
+.primary-btn:disabled{opacity:.5;box-shadow:none}
+.primary-btn:active{transform:scale(.99)}
+.result{display:none}
+.ocr-box{background:#FAF8FF;border:1px solid #EFE9F8;border-radius:12px;padding:11px;margin-bottom:11px}
+.ocr-box .lb{font-size:10px;color:#9489AD;font-weight:700;margin-bottom:7px}
+.ocr-line{font-size:12px;color:#5B5075;padding:3px 0;display:flex;justify-content:space-between}
+.ocr-line b{color:#241B3A}
+.ocr-line.hl{background:#FFF3D6;margin:3px -6px;padding:5px 6px;border-radius:7px}
+.ocr-line.hl b{color:#E08900}
+.amt-row{display:flex;align-items:center;gap:8px;margin-bottom:11px}
+.amt-row label{font-size:12px;font-weight:700;color:#6B6080;flex:0 0 auto}
+.amt-row input{flex:1;height:42px;border:1.5px solid #EDE8F4;border-radius:11px;padding:0 12px;font-size:15px;font-weight:800;color:#241B3A;outline:none;font-family:inherit}
+.amt-row input:focus{border-color:#7C5CFF}
+.verdict{border-radius:12px;padding:11px;font-size:12px;line-height:1.6;display:none}
+.verdict.ok{background:#E6F9F3;color:#009E85;display:block}
+.verdict.bad{background:#FFE9EF;color:#E6316C;display:block}
+.cost-card{background:linear-gradient(160deg,#fff,#FBF8FF)}
+.slider-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.slider-head .lb{font-size:12px;color:#6B6080;font-weight:700}
+.slider-head .val{font-size:18px;color:#7C5CFF;font-weight:800}
+input[type=range]{width:100%;accent-color:#7C5CFF;margin-bottom:6px}
+.quick{display:flex;gap:6px;margin-bottom:14px}
+.quick button{flex:1;border:1px solid #E8E0F6;background:#fff;border-radius:9px;padding:6px 2px;font-size:10px;color:#7C5CFF;font-weight:700;cursor:pointer}
+.quick button:active{background:#F0EAFF}
+.cost-table{width:100%;border-collapse:collapse;font-size:11px}
+.cost-table td{padding:7px 2px;border-bottom:1px dashed #EFE9F8;color:#6B6080}
+.cost-table td:last-child{text-align:right;font-weight:700;color:#241B3A}
+.cost-table tr:last-child td{border-bottom:none}
+.free-tag{font-size:9px;background:#D9F7F0;color:#009E85;padding:2px 6px;border-radius:6px;margin-left:5px}
+.pay-tag{font-size:9px;background:#FFF0D6;color:#E08900;padding:2px 6px;border-radius:6px;margin-left:5px}
+.total-row{margin-top:12px;background:linear-gradient(120deg,#7C5CFF,#9B6BFF);border-radius:14px;padding:13px 15px;color:#fff;display:flex;justify-content:space-between;align-items:center}
+.total-row .t{font-size:12px;opacity:.9}
+.total-row .v{font-size:24px;font-weight:800}
+.footnote{font-size:10px;color:#B4AACB;text-align:center;line-height:1.7;padding:4px 10px 0}
+.footnote a{color:#7C5CFF;text-decoration:none}
+.toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%) translateY(20px);background:rgba(36,27,58,.92);color:#fff;padding:11px 20px;border-radius:22px;font-size:12px;opacity:0;transition:.25s;z-index:99;pointer-events:none;white-space:nowrap;max-width:90%}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:440px){body{padding:0}.phone{border-radius:0;min-height:100vh;box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="sb-r">5G ▮▮▮ <span class="batt"><i></i></span></span></div>
+  <div class="navbar"><span class="back">‹</span><span class="navtitle">订单凭证认证</span><span class="capsule"><span class="dot"></span>···</span></div>
+  <div class="scroll">
+    <div class="demo-banner"><span class="tag">模拟演示</span><span>云开发 OCR 流程 · 上传后先做凭证检测，金额为演示数据</span></div>
+
+    <div class="card">
+      <div class="card-hd">🛍️ 待认证的分享</div>
+      <div class="dev">
+        <div class="ico">⌚</div>
+        <div class="info"><div class="nm">小米手环 8</div><div class="mt">数码 · 分享价 ¥249.00 · 持有 780 天</div></div>
+        <span class="badge warn" id="devBadge">未认证</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><span class="no">1</span>上传订单凭证</div>
+      <div class="upload" id="drop"><b>＋</b>点击上传订单截图<small>演示用，图片仅在本页处理，不上传</small></div>
+      <img class="preview" id="preview" alt="凭证预览">
+      <div class="demo-btns"><button id="useDemo">🖼️ 用示例订单体验</button><button id="useBlank">⬜ 试一张空白图</button></div>
+      <input type="file" id="fileInput" accept="image/*" style="display:none">
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><span class="no">2</span>云开发 OCR 识别流程</div>
+      <div class="steps" id="steps">
+        <div class="step" data-s="0"><span class="si">1</span>上传图片到云存储</div>
+        <div class="step" data-s="1"><span class="si">2</span>云函数调用 OCR 接口</div>
+        <div class="step" data-s="2"><span class="si">3</span>识别图中文字</div>
+        <div class="step" data-s="3"><span class="si">4</span>提取金额并与分享价核对</div>
+      </div>
+      <button class="primary-btn" id="startBtn" disabled>🚀 开始识别</button>
+    </div>
+
+    <div class="card result" id="result">
+      <div class="card-hd"><span class="no">3</span>识别结果（模拟）</div>
+      <div class="ocr-box" id="ocrBox">
+        <div class="lb">OCR 识别出的文字</div>
+        <div class="ocr-line"><span>商品名称</span><b>小米手环 8 NFC版</b></div>
+        <div class="ocr-line"><span>数量</span><b>1</b></div>
+        <div class="ocr-line hl"><span>实付款</span><b id="ocrAmt">¥249.00</b></div>
+        <div class="ocr-line"><span>订单号</span><b>2026121500382</b></div>
+        <div class="ocr-line"><span>支付方式</span><b>微信支付</b></div>
+      </div>
+      <div class="amt-row"><label>识别金额</label><input id="amtInput" type="number" step="0.01" value="249.00"></div>
+      <button class="primary-btn" id="checkBtn">✓ 核对金额并认证</button>
+      <div class="verdict" id="verdict"></div>
+    </div>
+
+    <div class="card cost-card">
+      <div class="card-hd">📊 成本测算器</div>
+      <div class="slider-head"><span class="lb">月认证次数</span><span class="val" id="cntVal">3,000</span></div>
+      <input type="range" id="cntRange" min="0" max="60" value="20">
+      <div class="quick"><button data-n="300">1千次/月</button><button data-n="3000">3千次/月</button><button data-n="30000">3万次/月</button><button data-n="300000">30万次/月</button></div>
+      <table class="cost-table">
+        <tr><td>云开发资源点消耗 <span class="free-tag" id="cloudTag">免费额度内</span></td><td id="ptsCell">—</td></tr>
+        <tr><td>云开发费用（体验套餐）</td><td id="cloudCost">¥0.00</td></tr>
+        <tr><td>OCR 免费额度</td><td id="ocrFree">1,000 次</td></tr>
+        <tr><td>OCR 计费次数 <span class="pay-tag" id="ocrTag">超出</span></td><td id="ocrBill">—</td></tr>
+        <tr><td>OCR 接口费用（≈¥0.02/次）</td><td id="ocrCost">¥0.00</td></tr>
+      </table>
+      <div class="total-row"><span class="t">预计月度总成本</span><span class="v" id="totalCost">¥40.00</span></div>
+    </div>
+
+    <div class="footnote">计费依据：微信云开发体验套餐（4万资源点/月，6个月）、腾讯云 OCR（每月1000次免费，通用印刷体后付费约 ¥0.02/次）<br>实际价格以官方为准 · <a href="https://developers.weixin.qq.com/miniprogram/dev/wxcloudservice/wxcloud/billing/Billing_Instructions.html" target="_blank">查看云开发计费</a></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show')},2200)}
+
+var hasImg=false, isBlank=false, isFake=false, imgReason='', verified=false;
+var drop=document.getElementById('drop'), preview=document.getElementById('preview'), fileInput=document.getElementById('fileInput');
+var startBtn=document.getElementById('startBtn'), result=document.getElementById('result');
+
+// 生成一张模拟电商订单截图（canvas）
+function makeOrderImage(){
+  var c=document.createElement('canvas');c.width=600;c.height=380;var x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,600,380);
+  x.fillStyle='#07C160';x.fillRect(0,0,600,58);
+  x.fillStyle='#fff';x.font='bold 22px sans-serif';x.fillText('订单详情',20,37);
+  x.fillStyle='#333';x.font='18px sans-serif';x.fillText('小米手环 8 NFC版',20,100);
+  x.fillStyle='#888';x.font='15px sans-serif';x.fillText('数量：1    单价：¥249.00',20,132);
+  x.strokeStyle='#EEE';x.beginPath();x.moveTo(20,160);x.lineTo(580,160);x.stroke();
+  x.fillStyle='#666';x.font='16px sans-serif';x.fillText('商品金额',20,200);x.fillText('运费',20,234);x.fillText('优惠',20,268);
+  x.fillStyle='#333';x.fillText('¥249.00',470,200);x.fillText('¥0.00',500,234);x.fillText('-¥0.00',500,268);
+  x.fillStyle='#E60012';x.font='bold 18px sans-serif';x.fillText('实付款：',20,320);x.font='bold 26px sans-serif';x.fillText('¥249.00',110,322);
+  x.fillStyle='#999';x.font='13px sans-serif';x.fillText('订单号：2026121500382',20,360);
+  return c.toDataURL('image/png');
+}
+var origOcrBox=document.getElementById('ocrBox').innerHTML;
+var checkBtn=document.getElementById('checkBtn');
+
+// 凭证图像特征检测（纯前端启发式）：判断图片是否"像"一张订单凭证
+function analyzeProof(dataUrl,cb){
+  var img=new Image();
+  img.onload=function(){
+    try{
+      var W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;
+      var side=64,cv=document.createElement('canvas');cv.width=side;cv.height=side;
+      var ctx=cv.getContext('2d');ctx.drawImage(img,0,0,side,side);
+      var d=ctx.getImageData(0,0,side,side).data;
+      var colors={},sum=0,sum2=0,n=side*side,light=0,redLike=0,dark=0;
+      for(var i=0;i<d.length;i+=4){
+        var r=d[i],g=d[i+1],b=d[i+2];
+        colors[(r>>5)+','+(g>>5)+','+(b>>5)]=1;
+        var lum=0.299*r+0.587*g+0.114*b;
+        sum+=lum;sum2+=lum*lum;
+        if(lum>200)light++;                                  // 浅色/白底
+        if(r>140&&g<95&&b<95&&r>g*1.5&&r>b*1.5)redLike++;    // 金额常用的红色
+        if(lum<80)dark++;                                    // 深色文字
+      }
+      var colorCount=Object.keys(colors).length;
+      var mean=sum/n,std=Math.sqrt(Math.max(0,sum2/n-mean*mean));
+      var lightRatio=light/n,redRatio=redLike/n,darkRatio=dark/n;
+      var ok=true,reason='';
+      if(W<120||H<120){ok=false;reason='图片尺寸过小（'+W+'×'+H+'），无法作为订单凭证'}
+      else if(colorCount<3||std<10){ok=false;reason='画面近乎纯色或空白，未检测到有效内容'}
+      else if(lightRatio<0.28){ok=false;reason='画面不是订单截图样式（缺少浅色背景）'}
+      cb({ok:ok,reason:reason});
+    }catch(e){cb({ok:false,reason:'图片解析失败，请重新上传'})}
+  };
+  img.onerror=function(){cb({ok:false,reason:'图片加载失败，请重新上传'})};
+  img.src=dataUrl;
+}
+function setImage(dataUrl){
+  preview.src=dataUrl;preview.style.display='block';
+  hasImg=true;verified=false;isFake=false;imgReason='';
+  document.getElementById('ocrBox').innerHTML=origOcrBox;
+  document.getElementById('ocrAmt').textContent='¥249.00';
+  document.getElementById('amtInput').value='249.00';
+  document.getElementById('devBadge').className='badge warn';document.getElementById('devBadge').textContent='未认证';
+  document.getElementById('verdict').style.display='none';
+  result.style.display='none';resetSteps();startBtn.disabled=true;checkBtn.disabled=true;
+  if(checkBtn)checkBtn.textContent='✓ 核对金额并认证';
+  analyzeProof(dataUrl,function(res){
+    isFake=!res.ok;imgReason=res.reason;
+    startBtn.disabled=false;
+    toast(res.ok?'凭证检测通过，可开始识别':'⚠️ '+res.reason);
+  });
+}
+document.getElementById('useDemo').onclick=function(){setImage(makeOrderImage());toast('已载入示例订单截图')};
+document.getElementById('useBlank').onclick=function(){setImage(makeBlankImage());toast('已载入空白图，试试识别效果')};
+function makeBlankImage(){var c=document.createElement('canvas');c.width=600;c.height=380;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,600,380);return c.toDataURL('image/png')}
+drop.onclick=function(){fileInput.click()};
+fileInput.onchange=function(){var f=this.files&&this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){setImage(r.result)};r.readAsDataURL(f);this.value=''};
+
+function resetSteps(){document.querySelectorAll('.step').forEach(function(s){s.className='step';var si=s.querySelector('.si');si.style.background='';si.style.color='';si.textContent=s.getAttribute('data-s')*1+1})}
+startBtn.onclick=function(){
+  if(!hasImg)return;
+  startBtn.disabled=true;result.style.display='none';resetSteps();
+  var steps=document.querySelectorAll('.step'),i=0;
+  // 凭证检测未通过的图：前两步通过后，第三步判为无有效文字
+  var failAt=isFake?2:4;
+  function tick(){
+    if(i<failAt){
+      var s=steps[i];s.className='step active';
+      setTimeout(function(){s.className='step done';s.querySelector('.si').textContent='✓';i++;tick()},560);
+    }else{
+      if(isFake){
+        steps[2].className='step';steps[2].querySelector('.si').style.background='#E6316C';steps[2].querySelector('.si').style.color='#fff';steps[2].querySelector('.si').textContent='✕';
+        startBtn.disabled=false;
+        document.getElementById('ocrBox').innerHTML='<div class="lb">OCR 识别出的文字</div><div class="ocr-line" style="color:#E6316C">未识别到有效金额 · 请上传真实订单截图</div>';
+        result.style.display='block';document.getElementById('amtInput').value='';
+        checkBtn.disabled=true;checkBtn.textContent='⚠️ 未识别到金额，无法认证';
+        var vd=document.getElementById('verdict');vd.className='verdict bad';vd.style.display='block';
+        vd.textContent='⚠️ '+(imgReason||'图像中未识别到有效凭证')+'，未提取到金额。请上传清晰、包含实付金额的订单截图。';
+        result.scrollIntoView({behavior:'smooth',block:'center'});
+        toast('识别完成：未检测到有效金额');
+      }else{
+        startBtn.disabled=false;checkBtn.disabled=false;checkBtn.textContent='✓ 核对金额并认证';
+        result.style.display='block';document.getElementById('verdict').style.display='none';
+        result.scrollIntoView({behavior:'smooth',block:'center'});
+        toast('识别完成 · 已提取金额');
+      }
+    }
+  }
+  tick();
+};
+document.getElementById('checkBtn').onclick=function(){
+  var amt=parseFloat(document.getElementById('amtInput').value);
+  var v=document.getElementById('verdict'),badge=document.getElementById('devBadge');
+  if(isNaN(amt)){v.className='verdict bad';v.textContent='⚠️ 请先填写识别到的金额';return}
+  if(Math.abs(amt-249)<0.01){
+    verified=true;v.className='verdict ok';v.innerHTML='✅ 识别金额 <b>¥'+amt.toFixed(2)+'</b> 与分享价 ¥249.00 一致<br>认证通过！已加「订单已验」标识';
+    badge.className='badge ok';badge.textContent='✓ 订单已验';toast('认证成功 · 已加订单已验标识');
+  }else{
+    verified=false;v.className='verdict bad';v.innerHTML='⚠️ 识别金额 <b>¥'+amt.toFixed(2)+'</b> 与分享价 <b>¥249.00</b> 不一致<br>核验未通过，请核对凭证后重试';
+    badge.className='badge warn';badge.textContent='未认证';toast('核验未通过：金额不一致');
+  }
+};
+
+// ===== 成本测算 =====
+var range=document.getElementById('cntRange');
+function fmt(n){return Number(n).toLocaleString('zh-CN')}
+function calc(){
+  // 滑块 0-60 映射为对数刻度的月次数，体验更平滑
+  var v=+range.value;
+  var n=Math.round(300*Math.pow(10,v/20)); // 300 → 30万
+  document.getElementById('cntVal').textContent=fmt(n);
+  var pts=n*0.05; // 每次认证约0.05资源点(云函数+API+数据库+存储)
+  var cloudFree=pts<=40000;
+  document.getElementById('ptsCell').textContent=fmt(Math.round(pts))+' 点';
+  document.getElementById('cloudTag').className=cloudFree?'free-tag':'pay-tag';
+  document.getElementById('cloudTag').textContent=cloudFree?'免费额度内':'超出额度';
+  var cloudCost=cloudFree?0:Math.round((pts-40000)*0.001*100)/100;
+  document.getElementById('cloudCost').textContent='¥'+cloudCost.toFixed(2);
+  var ocrFree=Math.min(n,1000),ocrBill=Math.max(0,n-1000);
+  var ocrCost=Math.round(ocrBill*0.02*100)/100;
+  document.getElementById('ocrFree').textContent=fmt(ocrFree)+' 次';
+  document.getElementById('ocrTag').style.display=ocrBill>0?'inline':'none';
+  document.getElementById('ocrBill').textContent=fmt(ocrBill)+' 次';
+  document.getElementById('ocrCost').textContent='¥'+ocrCost.toFixed(2);
+  document.getElementById('totalCost').textContent='¥'+(cloudCost+ocrCost).toFixed(2);
+}
+range.oninput=calc;
+document.querySelectorAll('.quick button').forEach(function(b){b.onclick=function(){
+  var n=+b.getAttribute('data-n'),v=Math.round(Math.log(n/300)/Math.LN10*20);
+  range.value=Math.max(0,Math.min(60,v));calc();
+}});
+calc();
+</script>
+</body>
+</html>

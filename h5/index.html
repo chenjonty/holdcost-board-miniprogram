@@ -556,6 +556,20 @@ body.cloud-active header{display:none}
 .cl-stats span{display:block;font-size:11px;opacity:.9;margin-top:3px}
 .cl-share-btn{position:relative;z-index:1;display:inline-flex;align-items:center;gap:7px;margin-top:20px;background:#fff;color:var(--purple);font-size:14px;font-weight:800;padding:11px 20px;border-radius:24px;box-shadow:0 8px 20px rgba(0,0,0,.14);cursor:pointer;transition:.2s;-webkit-tap-highlight-color:transparent}
 .cl-share-btn:active{transform:scale(.96)}
+.fr-invite{margin:2px 0 14px;text-align:center;padding:13px;border-radius:14px;background:linear-gradient(135deg,var(--hd-a),var(--hd-b));color:#fff;font-size:13px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fr-invite:active{opacity:.85;transform:scale(.99)}
+.fr-empty{padding:26px 14px;text-align:center;font-size:12px;color:var(--sub);line-height:1.7}
+.fr-item{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line)}
+.fr-item:last-child{border-bottom:0}
+.fr-item .cl-av{width:44px;height:44px;flex-basis:44px;font-size:23px}
+.fr-meta{flex:1;min-width:0}
+.fr-meta b{display:block;font-size:14px;color:var(--ink)}
+.fr-meta span{display:block;font-size:11px;color:var(--sub);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fr-act{flex:0 0 auto;font-size:12px;font-weight:800;padding:8px 14px;border-radius:12px;cursor:pointer;transition:.2s;-webkit-tap-highlight-color:transparent}
+.fr-act.add{background:#F6F2FF;color:var(--purple);border:1px solid #D9C9FF}
+.fr-act.del{background:#FFECEF;color:#F0456B}
+.fr-act.me{background:#F2F3F7;color:var(--sub);cursor:default}
+.fr-act:active{transform:scale(.95)}
 .cl-card{margin-bottom:18px}
 .cl-sq-hd{padding-bottom:6px;margin-bottom:14px}
 .cl-scope-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#F6F2FF;border-radius:16px;padding:6px;margin-bottom:16px}
@@ -754,6 +768,11 @@ body.cloud-active header{display:none}
 
   <!-- ========== 数据看板（只读展示） ========== -->
   <div class="page active" id="page-board">
+    <header>
+      <h1>✨ 我的设备 · 持有成本看板</h1>
+      <p>把每件物品的购买价格，按持有天数或使用次数均摊，看清它每天/每次到底花你多少钱</p>
+      <span class="hdr-badge">📅 数据截至 <span class="hdr-date">-</span></span>
+    </header>
     <div class="kpis">
       <div class="kpi"><span class="bigemoji">💰</span><span class="ic">💰</span><div class="t">总资产</div><div class="v" id="kTotal">-</div><div class="mini">所有物品累计投入</div></div>
       <div class="kpi"><span class="bigemoji">📉</span><span class="ic">📉</span><div class="t">日均成本合计</div><div class="v" id="kDaily">-</div><div class="mini">按天摊销物品每天</div></div>
@@ -789,6 +808,11 @@ body.cloud-active header{display:none}
 
   <!-- ========== 添加数据 ========== -->
   <div class="page" id="page-add">
+    <header>
+      <h1>✨ 我的设备 · 持有成本看板</h1>
+      <p>把每件物品的购买价格，按持有天数或使用次数均摊，看清它每天/每次到底花你多少钱</p>
+      <span class="hdr-badge">📅 数据截至 <span class="hdr-date">-</span></span>
+    </header>
     <div class="card">
       <div class="card-hd"><div><h2 id="formTitle">➕ 添加新物品</h2><div class="desc">添加后看板会实时更新，数据保存在本机浏览器</div></div></div>
       <form id="addForm">
@@ -871,6 +895,7 @@ body.cloud-active header{display:none}
       </div>
       <div class="menu-card">
         <div class="menu-row" data-act="openInbox"><div class="mi" style="background:#FFE8F0">🔔<span class="msg-badge" id="msgBadge" style="display:none">0</span></div><div class="ml">消息通知</div><div class="mv"><span class="msg-sub" id="msgSub">暂无新消息</span></div><div class="arrow">›</div></div>
+        <div class="menu-row" data-act="cloudOpenFriends"><div class="mi" style="background:#EDE5FF">👥</div><div class="ml">我的好友</div><div class="mv"><span class="friend-hint" id="friendHint">管理好友</span></div><div class="arrow">›</div></div>
         <div class="menu-row" data-act="openNick"><div class="mi" style="background:#E8F7F0">✎️</div><div class="ml">修改昵称</div><div class="mv" id="nickHint">-</div><div class="arrow">›</div></div>
         <div class="menu-row" data-act="openTheme"><div class="mi" style="background:#E8EEFF">🎨</div><div class="ml">风格切换</div><div class="mv" id="themeHint">默认</div><div class="arrow">›</div></div>
         <div class="menu-row" data-act="toSettings"><div class="mi" style="background:#F0EBFF">⚙️</div><div class="ml">设置</div><div class="arrow">›</div></div>
@@ -927,7 +952,7 @@ body.cloud-active header{display:none}
       <div class="cl-lg-row"><div class="cl-lg-ico" style="background:#F2EEF8">⚠️</div><div class="cl-lg-tx"><b>未认证</b><span>用户自填数据，榜单中降权展示并标注，不计入认证榜单。</span></div></div>
       <div class="cl-lg-row"><div class="cl-lg-ico" style="background:#FFE0EC">🚩</div><div class="cl-lg-tx"><b>异常检测 + 举报</b><span>离谱价格、批量灌水会被系统标记；举报核实后降权或清出榜单。</span></div></div>
     </div>
-    <div class="cl-demo-note">演示数据 · 共享与点赞仅在本次交互有效，暂无云端持久化</div>
+    <div class="cl-demo-note">演示数据 · 共享、点赞与好友关系保存在本机，暂无云端持久化</div>
   </div>
 </div>
 
@@ -1267,6 +1292,9 @@ document.addEventListener('click',function(e){
     case 'toggleShareVerify':if(window.cloudToggleShareVerify)window.cloudToggleShareVerify();break;
     case 'pickShareProof':if(window.cloudPickShareProof)window.cloudPickShareProof();break;
     case 'openRankScope':if(window.cloudOpenScope)window.cloudOpenScope();break;
+    case 'cloudOpenFriends':if(window.cloudOpenFriends)window.cloudOpenFriends();break;
+    case 'cloudInviteFriend':if(window.cloudInviteFriend)window.cloudInviteFriend();break;
+    case 'frClose':var fm=document.getElementById('frMask');if(fm)fm.style.display='none';break;
   }
 });
 // 搜索框输入（搜索框已移除，保留兼容）
@@ -1279,8 +1307,8 @@ function switchTab(page){
   document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
   document.getElementById('page-'+page).classList.add('active');
   if(page==='add')renderManage();
-  if(page==='me')renderMe();
-  if(page==='cloud'&&window.cloudRenderAll)window.cloudRenderAll();
+  if(page==='me'){renderMe();if(window.cloudPullFriends)window.cloudPullFriends(function(){})}
+  if(page==='cloud'){if(window.cloudPullFriends)window.cloudPullFriends(function(){});if(window.cloudRenderAll)window.cloudRenderAll()}
   window.scrollTo({top:0});
 }
 document.querySelectorAll('.navtab').forEach(function(tab){
@@ -1316,13 +1344,134 @@ document.querySelectorAll('.navtab').forEach(function(tab){
   try{rankScope=localStorage.getItem(SCOPE_KEY)||'all'}catch(e){}
   try{liked=JSON.parse(localStorage.getItem(LIKE_KEY)||'{}')||{}}catch(e){liked={}}
   if(rankScope!=='all'&&rankScope!=='friends')rankScope='all';
+  // —— 本地好友关系（H5 无微信环境，按昵称管理，存本机）——
+  var FRIEND_KEY='holdcost_friends_v1';
+  var DEFAULT_FRIENDS=SHARES.filter(function(x){return x.friend}).map(function(x){return x.user});
+  function getMyNick(){try{var s=JSON.parse(localStorage.getItem('holdcost_session_v1')||'null');return (s&&s.nick)||'我';}catch(e){return '我'}}
+  function friends(){
+    try{
+      var raw=localStorage.getItem(FRIEND_KEY);
+      if(raw==null){localStorage.setItem(FRIEND_KEY,JSON.stringify(DEFAULT_FRIENDS));return DEFAULT_FRIENDS.slice()}
+      var a=JSON.parse(raw);return Array.isArray(a)?a:DEFAULT_FRIENDS.slice();
+    }catch(e){return DEFAULT_FRIENDS.slice()}
+  }
+  function saveFriends(a){try{localStorage.setItem(FRIEND_KEY,JSON.stringify(a))}catch(e){}}
+  function isMine(x){return x.user===getMyNick()||myShares.some(function(m){return m.id===x.id})}
+  function isFriend(x){return isMine(x)||friends().indexOf(x.user)>=0}
+  // —— 云端好友（线上保存）：登录按昵称隔离，未登录按本机设备 key ——
+  var DEVICE_KEY='holdcost_device_key_v1';
+  function friendKey(){
+    try{
+      var s=JSON.parse(localStorage.getItem('holdcost_session_v1')||'null');
+      if(s&&s.nick)return 'nick:'+s.nick;
+    }catch(e){}
+    var d=null;try{d=localStorage.getItem(DEVICE_KEY)}catch(e){}
+    if(!d){d='dev_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);try{localStorage.setItem(DEVICE_KEY,d)}catch(e){}}
+    return d;
+  }
+  function apiPost(path,obj,cb){
+    try{
+      var x=new XMLHttpRequest();x.open('POST',path,true);x.setRequestHeader('Content-Type','application/json');
+      x.onreadystatechange=function(){if(x.readyState===4){var r=null;try{r=JSON.parse(x.responseText)}catch(e){}cb&&cb(!!(r&&r.ok),r)}};
+      x.send(JSON.stringify(obj));
+    }catch(e){cb&&cb(false,null)}
+  }
+  function pushFriends(){
+    apiPost('/api/friends',{key:friendKey(),friends:friends()},function(){});
+  }
+  function addFriend(user){var a=friends();if(a.indexOf(user)<0){a.push(user);saveFriends(a);pushFriends()}}
+  function delFriend(user){saveFriends(friends().filter(function(u){return u!==user}));pushFriends()}
+  // 从云端拉取好友覆盖本地；cb(ok)
+  function pullFriends(cb){
+    var k=friendKey();
+    try{
+      var x=new XMLHttpRequest();x.open('GET','/api/friends?key='+encodeURIComponent(k),true);
+      x.onreadystatechange=function(){
+        if(x.readyState!==4)return;
+        var r=null;try{r=JSON.parse(x.responseText)}catch(e){}
+        if(r&&r.ok&&Array.isArray(r.friends)){saveFriends(r.friends);cb&&cb(true,r.friends)}
+        else cb&&cb(false,null);
+      };
+      x.send();
+    }catch(e){cb&&cb(false,null)}
+  }
+  window.cloudPullFriends=pullFriends;
+  // —— 邀请链接：转发当前页给好友，对方打开即自动成为好友 ——
+  var INVITE_PARAM='inviter';
+  function urlWithInviter(inv){
+    try{
+      var u=new URL(window.location.href);
+      if(inv)u.searchParams.set(INVITE_PARAM,inv);else u.searchParams.delete(INVITE_PARAM);
+      return u.pathname+u.search+u.hash;
+    }catch(e){return null}
+  }
+  function processInvite(){
+    var my=getMyNick();
+    var inv='';try{inv=(new URL(window.location.href)).searchParams.get(INVITE_PARAM)||''}catch(e){}
+    // 把当前链接的邀请人设为「我」，用户转发/复制这个链接时即带上邀请信息
+    var target=(my&&my!=='我')?my:'';
+    var newUrl=urlWithInviter(target);
+    if(newUrl){try{history.replaceState(null,'',newUrl)}catch(e){}}
+    if(!inv||inv===my||inv==='我')return;
+    // 先拉云端最新好友，再加邀请人，避免被旧数据覆盖
+    pullFriends(function(){
+      addFriend(inv);
+      renderFriendBadge();
+      try{renderAll()}catch(e){}
+      setTimeout(function(){toast('已与「'+inv+'」成为好友')},250);
+    });
+  }
+  // 复制带我本人邀请信息的链接，发给好友，对方打开即自动成为好友
+  window.cloudInviteFriend=function(){
+    var my=getMyNick();
+    if(!my||my==='我'){toast('请先到「我的」设置昵称，好友才能识别是你');return}
+    var abs;
+    try{
+      var u=new URL(window.location.href);
+      u.searchParams.set(INVITE_PARAM,my);
+      u.hash='';
+      abs=u.href;
+    }catch(e){abs=window.location.href}
+    // 优先调起系统分享面板：选微信 → 选好友直接发送
+    try{
+      if(navigator.share){
+        navigator.share({title:'我的设备持有成本看板',text:'点开链接，我俩就自动成为好友啦～',url:abs})
+          .catch(function(err){if(err&&err.name==='AbortError')return;fallback()});
+        return;
+      }
+    }catch(e){}
+    fallback();
+    function fallback(){
+      function done(){toast('邀请链接已复制，发给好友打开即自动成为好友')}
+      try{
+        if(navigator.clipboard&&navigator.clipboard.writeText){
+          navigator.clipboard.writeText(abs).then(done,function(){copyExec()});
+        }else copyExec();
+      }catch(e){copyExec()}
+      function copyExec(){
+        try{
+          var ta=document.createElement('textarea');ta.value=abs;
+          ta.style.position='fixed';ta.style.top='-9999px';document.body.appendChild(ta);
+          ta.select();document.execCommand('copy');document.body.removeChild(ta);done();
+        }catch(e){window.prompt('复制下面的链接发给好友：',abs)}
+      }
+    }
+  };
+  // 把云端好友从旧 key 迁到新 key。
+  // 改昵称：传昵称（默认加 nick: 前缀）；登录：传 {fromKey,toKey} 原始 key
+  window.cloudMigrateFriendKey=function(oldNick,newNick,rawKeys){
+    if(!oldNick||!newNick||oldNick===newNick)return;
+    var from=rawKeys?oldNick:('nick:'+oldNick);
+    var to=rawKeys?newNick:('nick:'+newNick);
+    apiPost('/api/friends/migrate',{from:from,to:to},function(){});
+  };
 
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function heart(on){return '<svg viewBox="0 0 24 24" fill="'+(on?'#FF6B9D':'none')+'" stroke="'+(on?'#FF6B9D':'#B9B2C9')+'" stroke-width="2"><path d="M12 21s-7.5-4.7-9.6-9.2C.8 8.3 3 5 6.5 5c2 0 3.4 1.1 4.2 2.2C11.5 6.1 12.9 5 15 5c3.4 0 5.7 3.3 4.1 6.8C19.5 16.3 12 21 12 21z"/></svg>'}
   function bubble(){return '<svg viewBox="0 0 24 24" fill="none" stroke="#B9B2C9" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8A8.5 8.5 0 0 1 12 20a8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.2A8.4 8.4 0 0 1 4 11.5 8.5 8.5 0 0 1 12.5 3 8.5 8.5 0 0 1 21 11.5z"/></svg>'}
   function reviewCount(id){try{var a=JSON.parse(localStorage.getItem('holdcost_reviews_v1')||'{}')[id]||[];return a.reduce(function(s,r){return s+1+((r.replies&&r.replies.length)||0)},0)}catch(e){return 0}}
   function sorted(){
-    var arr=allShares().filter(function(x){return rankScope!=='friends'||x.friend});
+    var arr=allShares().filter(function(x){return rankScope!=='friends'||isFriend(x)});
     if(rankMode==='value')arr.sort(function(a,b){return a.cost-b.cost});
     else if(rankMode==='durable')arr.sort(function(a,b){return (b.days||0)-(a.days||0)});
     else arr=arr.filter(function(x){return x.vtype==='ok'}).sort(function(a,b){return b.price-a.price});
@@ -1817,7 +1966,7 @@ document.querySelectorAll('.navtab').forEach(function(tab){
         '<div class="cl-sheet-hd">共享社区排行范围</div>'+
         '<div class="cl-sheet-sub">决定排行榜和共享广场和谁比较</div>'+
         '<div class="cl-pick" data-scopick="all"><div class="cl-pinfo"><b>🌐 所有人</b><span>和全站所有分享者一起排名（默认）</span></div><div class="cl-chk" id="clChkAll"></div></div>'+
-        '<div class="cl-pick" data-scopick="friends"><div class="cl-pinfo"><b>👥 仅好友</b><span>只和标记为好友的分享者比较</span></div><div class="cl-chk" id="clChkFriends"></div></div>'+
+        '<div class="cl-pick" data-scopick="friends"><div class="cl-pinfo"><b>👥 仅好友</b><span>只显示你手动添加的好友与自己的分享</span></div><div class="cl-chk" id="clChkFriends"></div></div>'+
         '</div>';
       document.body.appendChild(m);
       m.addEventListener('click',function(e){
@@ -1832,6 +1981,71 @@ document.querySelectorAll('.navtab').forEach(function(tab){
     document.querySelectorAll('#clScopeMask .cl-pick').forEach(function(p){p.classList.toggle('sel',p.getAttribute('data-scopick')===rankScope)});
     m.style.display='flex';
   };
+
+  // —— 本地好友管理弹窗（H5 无微信环境，按昵称加/删，存本机）——
+  function renderFriendBadge(){
+    var n=friends().filter(function(u){return u!==getMyNick()}).length;
+    var h=document.getElementById('friendHint');if(h)h.textContent=n?(n+' 位好友'):'管理好友';
+  }
+  function renderFriendList(){
+    var host=document.getElementById('frList');if(!host)return;
+    var my=getMyNick(), fs=friends(), seen={};
+    // 汇总所有社区成员（预设 + 我的分享），按昵称去重
+    var members=[];
+    allShares().forEach(function(x){
+      if(!x.user||seen[x.user])return;
+      seen[x.user]=1;
+      members.push({user:x.user,av:x.av,avbg:x.avbg,avatar:x.avatar});
+    });
+    // 通过邀请链接添加的好友（只有昵称、无社区分享）也要显示
+    fs.forEach(function(u){
+      if(!u||seen[u]||u===my)return;
+      seen[u]=1;
+      members.push({user:u,av:'🙂',avbg:'#EFEAF8'});
+    });
+    host.innerHTML=members.map(function(m){
+      var mine=m.user===my||myShares.some(function(s){return s.user===m.user});
+      var isFr=fs.indexOf(m.user)>=0;
+      var btn=mine
+        ? '<span class="fr-act me">我自己</span>'
+        : (isFr
+          ? '<span class="fr-act del" data-frdel="'+esc(m.user)+'">删除</span>'
+          : '<span class="fr-act add" data-fradd="'+esc(m.user)+'">＋ 加好友</span>');
+      return '<div class="fr-item"><div class="cl-av" style="background:'+esc(m.avbg||'#EFEAF8')+'">'+avCell(m)+'</div>'+
+        '<div class="fr-meta"><b>'+esc(m.user)+'</b><span>'+(mine?'你自己的分享':(isFr?'已是好友 · 仅好友范围可见':'点击加为好友'))+'</span></div>'+btn+'</div>';
+    }).join('');
+  }
+  window.cloudAddFriend=function(user){addFriend(user);renderFriendList();renderFriendBadge();renderAll();toast('已加「'+user+'」为好友')};
+  window.cloudDelFriend=function(user){delFriend(user);renderFriendList();renderFriendBadge();renderAll();toast('已删除好友「'+user+'」')};
+  window.cloudOpenFriends=function(){
+    var m=document.getElementById('frMask');
+    if(!m){
+      m=document.createElement('div');m.className='modal-mask';m.id='frMask';
+      m.innerHTML='<div class="modal cl-sheet" style="border-radius:24px;max-width:440px">'+
+        '<span class="close-x" data-act="frClose">×</span>'+
+        '<div class="cl-sheet-hd">👥 我的好友</div>'+
+        '<div class="fr-invite" data-act="cloudInviteFriend">📤 分享给好友 · 对方点开自动成为好友</div>'+
+        '<div id="frList" style="margin-top:8px"></div>'+
+        '</div>';
+      document.body.appendChild(m);
+      m.addEventListener('click',function(e){
+        if(e.target===this){this.style.display='none';return}
+        if(e.target.closest('[data-act="frClose"]')){this.style.display='none';return}
+        var ad=e.target.closest('[data-fradd]');
+        if(ad){window.cloudAddFriend(ad.getAttribute('data-fradd'));return}
+        var dl=e.target.closest('[data-frdel]');
+        if(dl){window.cloudDelFriend(dl.getAttribute('data-frdel'));return}
+      });
+    }
+    // 打开时先从云端拉取最新好友，再渲染
+    pullFriends(function(){
+      renderFriendList();renderFriendBadge();renderAll();
+    });
+    m.style.display='flex';
+  };
+  renderFriendBadge();
+  // 初始化即从云端恢复好友（登录昵称 / 本机设备 key）
+  pullFriends(function(){renderFriendBadge();renderAll()});
 
   // 榜单/范围切换（事件委托）
   document.addEventListener('click',function(e){
@@ -1923,6 +2137,8 @@ document.querySelectorAll('.navtab').forEach(function(tab){
   if(vmask){vmask.addEventListener('click',function(e){if(e.target===this)window.cloudCloseVerify()})}
 
   applyScopeUI();
+  // 处理邀请链接（对方带 inviter 打开 → 自动成为好友）
+  try{processInvite()}catch(e){}
 })();
 
 /* 曲线时间范围切换 */
@@ -1973,7 +2189,7 @@ function renderAll(){
   animateNum(document.getElementById('kTotal'),totalAsset,function(v){return fmt(v)});
   animateNum(document.getElementById('kDaily'),totalDaily,function(v){return fmt2(v)+' <small>/天</small>'});
   animateNum(document.getElementById('kCount'),items.length,function(v){return Math.round(v)+' <small>件</small>'});
-  var hb=document.getElementById('hdrBadge');if(hb)hb.textContent='📅 数据截至 '+fmtDate(TODAY);
+  document.querySelectorAll('.hdr-date').forEach(function(hd){hd.textContent=fmtDate(TODAY)});
 
   var shown=items.filter(function(d){return !searchTerm||d.name.toLowerCase().indexOf(searchTerm.toLowerCase())>=0});
   document.getElementById('itemList').innerHTML=shown.length?shown.map(function(d){
@@ -2652,6 +2868,12 @@ function doAuth(){
   if(nickTaken(nick)){toast('昵称「'+nick+'」已被排行榜成员使用，请换一个');input.focus();return}
   var obj={user:'wx_'+Date.now(),nick:nick,avatar:pendingAvatar||''};
   setSession(obj);
+  // 把本机设备 key 下的好友迁到昵称 key（云端），再拉取昵称 key 的云端好友
+  try{
+    var dk=null;try{dk=localStorage.getItem('holdcost_device_key_v1')}catch(e){}
+    if(dk&&window.cloudMigrateFriendKey)window.cloudMigrateFriendKey(dk,'nick:'+nick,true);
+    if(window.cloudPullFriends)setTimeout(function(){window.cloudPullFriends(function(){if(window.cloudRenderAll)window.cloudRenderAll()})},300);
+  }catch(e){}
   closeAuth();renderMe();toast('登录成功，欢迎 '+nick);
 }
 function logout(){
@@ -2681,6 +2903,8 @@ window.cloudSaveNick=function(){
   s.nick=newName;setSession(s);
   // 同步我已在评价/回复/分享里留下的昵称（通过第一作用域暴露的接口）
   try{if(window.cloudRenameInData)window.cloudRenameInData(oldName,newName)}catch(e){}
+  // 云端好友关系从旧昵称迁到新昵称
+  try{if(window.cloudMigrateFriendKey)window.cloudMigrateFriendKey(oldName,newName)}catch(e){}
   window.cloudCloseNick();renderMe();
   try{renderAll()}catch(e){}
   toast('昵称已修改为「'+newName+'」');
