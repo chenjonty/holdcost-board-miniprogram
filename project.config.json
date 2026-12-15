@@ -30,6 +30,7 @@
     "ignoreUploadUnusedFiles": true
   },
   "compileType": "miniprogram",
+  "cloudfunctionRoot": "cloudfunctions/",
   "libVersion": "3.5.5",
   "appid": "wx6093c5205bebb3c3",
   "projectname": "holdcost-board",

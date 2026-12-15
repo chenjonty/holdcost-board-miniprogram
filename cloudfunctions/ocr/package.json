@@ -1,0 +1,9 @@
+{
+  "name": "ocr",
+  "version": "1.0.0",
+  "description": "通用印刷体识别云函数：凭证截图 → 文字 → 金额定位",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
