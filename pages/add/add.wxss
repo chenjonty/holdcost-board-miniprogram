@@ -38,3 +38,12 @@
 .manage-name { flex: 1; font-size: 26rpx; font-weight: 700; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .manage-del { font-size: 24rpx; font-weight: 700; color: #F06B9D; padding: 10rpx 20rpx; border-radius: 16rpx; background: rgba(240,107,157,0.1); }
 .reset-data-btn { margin-top: 24rpx; }
+
+/* 有效期：数字 + 单位 */
+.valid-row { display: flex; gap: 16rpx; align-items: center; }
+.valid-num { flex: 1; }
+.valid-unit { flex: 0 0 140rpx; width: 140rpx; text-align: center; padding: 0 12rpx; }
+.expire-hint { font-size: 23rpx; color: var(--sub); line-height: 1.6; padding: 4rpx 4rpx 12rpx; }
+
+/* 数据管理：编辑按钮 */
+.manage-edit { font-size: 24rpx; font-weight: 700; color: var(--purple); padding: 10rpx 18rpx; border-radius: 16rpx; background: rgba(162,92,255,0.1); }

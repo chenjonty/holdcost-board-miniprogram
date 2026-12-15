@@ -38,7 +38,7 @@
 
   <!-- 表单 -->
   <view class="card">
-    <view class="card-hd"><view><view class="h2">物品信息</view><view class="desc">填写名称、价格和摊销方式</view></view></view>
+    <view class="card-hd"><view><view class="h2">{{editing?'✏️ 编辑物品':'物品信息'}}</view><view class="desc">填写名称、价格和摊销方式</view></view></view>
 
     <view class="field">
       <view class="f-label">物品名称</view>
@@ -77,6 +77,32 @@
       <input class="f-input" type="number" placeholder="例如：10" value="{{uses}}" bindinput="onUses"/>
     </view>
 
+    <view wx:if="{{formType==='time'}}">
+      <view class="field">
+        <view class="f-label">办卡日期（可选）</view>
+        <picker mode="date" value="{{cardDate}}" end="{{today}}" bindchange="onCardDate">
+          <view class="f-picker">{{cardDate}} <text class="f-arrow">▾</text></view>
+        </picker>
+      </view>
+      <view class="field">
+        <view class="f-label">有效期（可选）</view>
+        <view class="valid-row">
+          <input class="f-input valid-num" type="number" placeholder="例如：1" value="{{validNum}}" bindinput="onValidNum"/>
+          <picker mode="selector" range="{{validUnits}}" range-key="label" value="{{validUnitIndex}}" bindchange="onValidUnit">
+            <view class="f-picker valid-unit">{{validUnits[validUnitIndex].label}} <text class="f-arrow">▾</text></view>
+          </picker>
+        </view>
+      </view>
+      <view class="expire-hint">{{expireHint}}</view>
+    </view>
+
+    <view class="field">
+      <view class="f-label">排序位置</view>
+      <picker mode="selector" range="{{sortTargets}}" value="{{sortIndex}}" bindchange="onSort">
+        <view class="f-picker">{{sortTargets[sortIndex]||'第 1 位'}} <text class="f-arrow">▾</text></view>
+      </picker>
+    </view>
+
     <view class="field">
       <view class="f-label">保修状态（可选）</view>
       <view class="status-row">
@@ -87,19 +113,20 @@
     </view>
   </view>
 
-  <button class="btn-primary" bindtap="save">保存物品</button>
-  <view class="btn-ghost reset-btn" bindtap="reset">清空表单</view>
+  <button class="btn-primary" bindtap="save">{{editing?'保存修改':'保存物品'}}</button>
+  <view class="btn-ghost reset-btn" bindtap="reset">{{editing?'取消编辑':'清空表单'}}</view>
 
   <!-- 已有数据管理 -->
   <view class="card manage-card">
     <view class="card-hd">
       <view><view class="h2">🗂️ 数据管理</view><view class="desc">共 {{items.length}} 件物品</view></view>
     </view>
-    <view class="manage-row" wx:for="{{items}}" wx:key="id">
-      <view class="manage-ico" style="background:{{item.bg}}"><text>{{item.emoji}}</text></view>
-      <view class="manage-name">{{item.name}}</view>
-      <view class="manage-del" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="remove">删除</view>
-    </view>
+      <view class="manage-row" wx:for="{{items}}" wx:key="id">
+        <view class="manage-ico" style="background:{{item.bg}}"><text>{{item.emoji}}</text></view>
+        <view class="manage-name">{{item.name}}</view>
+        <view class="manage-edit" data-id="{{item.id}}" bindtap="edit">编辑</view>
+        <view class="manage-del" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="remove">删除</view>
+      </view>
     <view class="btn-ghost reset-data-btn" bindtap="restoreDefault">恢复默认数据</view>
   </view>
 
