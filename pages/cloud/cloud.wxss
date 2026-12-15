@@ -164,3 +164,6 @@
 .msg-text { font-size: 23rpx; margin-top: 8rpx; line-height: 1.5; }
 .msg-dev { font-size: 19rpx; color: var(--sub); margin-top: 8rpx; }
 .msg-dot { width: 14rpx; height: 14rpx; border-radius: 50%; background: #FF3B6B; position: absolute; right: 4rpx; top: 26rpx; }
+
+/* 凭证检测用隐藏 canvas */
+.proof-canvas { position: fixed; left: -9999rpx; top: -9999rpx; width: 48px; height: 48px; }

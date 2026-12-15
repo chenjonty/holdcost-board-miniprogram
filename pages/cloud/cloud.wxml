@@ -1,5 +1,8 @@
 <view class="page-wrap {{themeCls}}">
 
+  <!-- 凭证检测用隐藏 canvas（像素级检测） -->
+  <canvas type="2d" id="proofCanvas" class="proof-canvas"></canvas>
+
   <!-- 顶部操作栏 -->
   <view class="cl-top">
     <view class="cl-title">
@@ -20,7 +23,7 @@
     <view class="cl-rtabs">
       <view class="cl-rtab {{rankMode===item.key?'on':''}}" wx:for="{{rankTabs}}" wx:key="key" data-mode="{{item.key}}" bindtap="setRankMode">{{item.label}}</view>
     </view>
-    <view class="cl-scope" bindtap="toggleScope">{{scopeText}} ⇄</view>
+    <view class="cl-scope" bindtap="openRankScope">{{scopeText}} ⇄</view>
   </view>
 
   <!-- 领奖台 -->

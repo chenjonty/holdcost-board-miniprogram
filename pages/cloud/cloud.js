@@ -84,6 +84,19 @@ Page({
     wx.showToast({ title: next === 'friends' ? '已切换为「仅好友」排行' : '已切换为「所有人」排行', icon: 'none' });
     this.refresh();
   },
+  // 排行范围选择弹窗（对齐 H5 openRankScope）
+  openRankScope() {
+    const self = this;
+    wx.showActionSheet({
+      itemList: ['🌐 所有人 · 和全站分享者一起排名', '👥 仅好友 · 只和好友比较'],
+      success: (r) => {
+        const next = r.tapIndex === 1 ? 'friends' : 'all';
+        cloud.setScope(next);
+        self.refresh();
+        wx.showToast({ title: next === 'friends' ? '已切换为「仅好友」排行' : '已切换为「所有人」排行', icon: 'none' });
+      }
+    });
+  },
 
   toggleLike(e) {
     const id = e.currentTarget.dataset.id;
@@ -230,16 +243,76 @@ Page({
       src: path,
       success: (info) => {
         const W = info.width, H = info.height;
-        let valid = true, reason = '';
-        if (W < 120 || H < 120) { valid = false; reason = '图片尺寸过小（' + W + '×' + H + '）'; }
-        const res = { checking: false, valid: valid, W: W, H: H, reason: reason, detail: W + '×' + H };
-        this.setData(target === 'share' ? { shareProofCheck: res } : { verifyCheck: res });
+        // 先用 2d canvas 做像素级检测（颜色数/标准差/浅色占比），失败则降级为尺寸检测
+        const query = wx.createSelectorQuery();
+        query.select('#proofCanvas').fields({ node: true, size: true }).exec((res) => {
+          let head = { checking: false, valid: true, W: W, H: H, reason: '' };
+          if (W < 120 || H < 120) {
+            head.valid = false; head.reason = '图片尺寸过小（' + W + '×' + H + '），无法作为有效凭证';
+            this.setCheckResult(target, head);
+            return;
+          }
+          if (!res || !res[0] || !res[0].node) {
+            head.detail = W + '×' + H + ' · 已检测尺寸';
+            this.setCheckResult(target, head);
+            return;
+          }
+          try {
+            const canvas = res[0].node;
+            const ctx = canvas.getContext('2d');
+            const side = 48;
+            canvas.width = side; canvas.height = side;
+            const img = canvas.createImage();
+            img.onload = () => {
+              try {
+                ctx.drawImage(img, 0, 0, side, side);
+                const data = ctx.getImageData(0, 0, side, side).data;
+                const colors = {};
+                let sum = 0, sum2 = 0, light = 0;
+                const n = side * side;
+                for (let i = 0; i < data.length; i += 4) {
+                  const r = data[i], g = data[i + 1], b = data[i + 2];
+                  colors[(r >> 5) + ',' + (g >> 5) + ',' + (b >> 5)] = 1;
+                  const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                  sum += lum; sum2 += lum * lum;
+                  if (lum > 200) light++;
+                }
+                const colorCount = Object.keys(colors).length;
+                const mean = sum / n, std = Math.sqrt(Math.max(0, sum2 / n - mean * mean));
+                const lightRatio = light / n;
+                let valid = true, reason = '';
+                if (colorCount < 3) { valid = false; reason = '画面几乎为纯色或空白，未检测到有效内容'; }
+                else if (std < 10) { valid = false; reason = '画面内容过于单一，疑似空白截图'; }
+                else if (lightRatio < 0.28) { valid = false; reason = '画面不是订单凭证样式（缺少浅色背景），未提取到金额'; }
+                const res2 = {
+                  checking: false, valid: valid, W: W, H: H, reason: reason,
+                  detail: W + '×' + H + ' · ' + colorCount + '色 · 对比' + Math.round(std) + ' · 浅底' + Math.round(lightRatio * 100) + '%'
+                };
+                this.setCheckResult(target, res2);
+              } catch (e) {
+                head.detail = W + '×' + H + ' · 已检测尺寸';
+                this.setCheckResult(target, head);
+              }
+            };
+            img.onerror = () => {
+              head.detail = W + '×' + H + ' · 已检测尺寸';
+              this.setCheckResult(target, head);
+            };
+            img.src = path;
+          } catch (e) {
+            head.detail = W + '×' + H + ' · 已检测尺寸';
+            this.setCheckResult(target, head);
+          }
+        });
       },
       fail: () => {
         const res = { checking: false, valid: false, reason: '图片读取失败，请重新上传' };
-        this.setData(target === 'share' ? { shareProofCheck: res } : { verifyCheck: res });
+        this.setCheckResult(target, res);
       }
     });
+  },
+  setCheckResult(target, res) {
+    this.setData(target === 'share' ? { shareProofCheck: res } : { verifyCheck: res });
   },
 
   submitVerify() {
