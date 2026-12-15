@@ -1456,7 +1456,7 @@ document.querySelectorAll('.navtab').forEach(function(tab){
     if(!ts)return '';
     var d=new Date(ts);
     function p(n){return String(n).padStart(2,'0')}
-    return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+p(d.getHours())+':'+p(d.getMinutes());
+    return d.getFullYear()+'/'+p(d.getMonth()+1)+'/'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
   }
   function cmtTime(r){return (r&&r.ts)?clockTime(r.ts):((r&&r.time)||'')}
   // 生成消息：① 别人回复我的评价（算未读提醒）② 我自己的评价/回复（仅留痕，不算未读）
