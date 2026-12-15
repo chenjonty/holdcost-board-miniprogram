@@ -1454,13 +1454,9 @@ document.querySelectorAll('.navtab').forEach(function(tab){
   // 详情页评论：显示具体评论时刻，不用"刚刚"
   function clockTime(ts){
     if(!ts)return '';
-    var d=new Date(ts),now=new Date();
+    var d=new Date(ts);
     function p(n){return String(n).padStart(2,'0')}
-    var hm=p(d.getHours())+':'+p(d.getMinutes());
-    if(d.toDateString()===now.toDateString())return hm;
-    var y=new Date(now);y.setDate(y.getDate()-1);
-    if(d.toDateString()===y.toDateString())return '昨天 '+hm;
-    return (d.getMonth()+1)+'月'+d.getDate()+'日 '+hm;
+    return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+p(d.getHours())+':'+p(d.getMinutes());
   }
   function cmtTime(r){return (r&&r.ts)?clockTime(r.ts):((r&&r.time)||'')}
   // 生成消息：① 别人回复我的评价（算未读提醒）② 我自己的评价/回复（仅留痕，不算未读）
