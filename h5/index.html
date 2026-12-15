@@ -1420,6 +1420,20 @@ document.querySelectorAll('.navtab').forEach(function(tab){
     });
     if(changed){saveMyShares();renderAll()}
   };
+  // 评论/回复时间：3 秒内显示"刚刚"，否则显示真实相对时间
+  function relTime(ts){
+    if(!ts)return '';
+    var diff=Date.now()-ts;
+    if(diff<0)diff=0;
+    if(diff<3000)return '刚刚';
+    if(diff<60000)return Math.floor(diff/1000)+' 秒前';
+    if(diff<3600000)return Math.floor(diff/60000)+' 分钟前';
+    if(diff<86400000)return Math.floor(diff/3600000)+' 小时前';
+    if(diff<172800000)return '昨天';
+    var d=new Date(ts);
+    return (d.getMonth()+1)+'月'+d.getDate()+'日';
+  }
+  function dispTime(r){return (r&&r.ts)?relTime(r.ts):((r&&r.time)||'')}
   // 生成消息：① 别人回复我的评价（算未读提醒）② 我自己的评价/回复（仅留痕，不算未读）
   function buildInbox(){
     var me=myNick(),list=[];
@@ -1428,20 +1442,20 @@ document.querySelectorAll('.navtab').forEach(function(tab){
         var isMine=r.mine===true||r.user===me; // 我发起的评价
         if(isMine){
           // 我的顶层评价：留痕（own），key 用 sid|ri|-1
-          list.push({key:sid+'|'+ri+'|-1',shareId:sid,from:me,text:r.text||'（未填写评价）',time:r.time,ri:ri,pi:-1,own:true,act:'发表评价'});
+          list.push({key:sid+'|'+ri+'|-1',shareId:sid,from:me,text:r.text||'（未填写评价）',time:dispTime(r),ri:ri,pi:-1,own:true,act:'发表评价'});
           (r.replies||[]).forEach(function(rp,pi){
             if(rp.mine||rp.user===me){ // 我自己的回复：留痕
-              list.push({key:sid+'|'+ri+'|'+pi,shareId:sid,from:me,text:rp.text,time:rp.time,ri:ri,pi:pi,own:true,act:'回复了 '+r.user});
+              list.push({key:sid+'|'+ri+'|'+pi,shareId:sid,from:me,text:rp.text,time:dispTime(rp),ri:ri,pi:pi,own:true,act:'回复了 '+r.user});
             }else{ // 别人回复我：算未读提醒
               if(!rp.fromOther&&r.mine!==true)return;
-              list.push({key:sid+'|'+ri+'|'+pi,shareId:sid,from:rp.user,text:rp.text,time:rp.time,ri:ri,pi:pi});
+              list.push({key:sid+'|'+ri+'|'+pi,shareId:sid,from:rp.user,text:rp.text,time:dispTime(rp),ri:ri,pi:pi});
             }
           });
         }else{
           // 别人发起的评价里，我回复过的内容也留痕
           (r.replies||[]).forEach(function(rp,pi){
             if(rp.mine||rp.user===me){
-              list.push({key:sid+'|'+ri+'|'+pi,shareId:sid,from:me,text:rp.text,time:rp.time,ri:ri,pi:pi,own:true,act:'回复了 '+r.user});
+              list.push({key:sid+'|'+ri+'|'+pi,shareId:sid,from:me,text:rp.text,time:dispTime(rp),ri:ri,pi:pi,own:true,act:'回复了 '+r.user});
             }
           });
         }
@@ -1677,7 +1691,7 @@ document.querySelectorAll('.navtab').forEach(function(tab){
         return '<div class="cl-reply"><span class="rrn">'+esc(rp.user)+'</span><span class="rrt">：'+esc(rp.text)+'</span></div>';
       }).join('')+'</div>'):'';
       var box=(replyTo===oi)?('<div class="cl-replybox"><input class="cl-replyinput" id="clReplyInput" placeholder="回复 '+esc(r.user)+'…"><button class="cl-repliesend" data-act="clSendReply">发送</button></div>'):'';
-      return '<div class="cl-rev"><div class="ra" data-reply="'+oi+'" title="点击回复 TA">🙂</div><div class="rb"><div class="rn" data-reply="'+oi+'" title="点击回复 TA">'+esc(r.user)+' · '+esc(r.time)+'</div><div class="rt">'+esc(r.text||'（未填写评价）')+'</div>'+repHtml+box+'</div></div>';
+      return '<div class="cl-rev"><div class="ra" data-reply="'+oi+'" title="点击回复 TA">🙂</div><div class="rb"><div class="rn" data-reply="'+oi+'" title="点击回复 TA">'+esc(r.user)+' · '+esc(dispTime(r))+'</div><div class="rt">'+esc(r.text||'（未填写评价）')+'</div>'+repHtml+box+'</div></div>';
     }).join(''):'<div class="cl-dt-empty">还没有评价，来当第一个吧 ✨</div>';
     var body=document.getElementById('clDetailBody');
     body.innerHTML=
@@ -1711,7 +1725,7 @@ document.querySelectorAll('.navtab').forEach(function(tab){
     if(!target.replies)target.replies=[];
     var nick='我';
     try{var s=JSON.parse(localStorage.getItem('holdcost_session_v1')||'null');if(s&&s.nick)nick=s.nick}catch(e){}
-    target.replies.push({user:nick,mine:true,text:text,time:'刚刚'});
+    target.replies.push({user:nick,mine:true,text:text,time:'刚刚',ts:Date.now()});
     saveReviews();
     renderAll();
     replyTo=-1;
@@ -1726,7 +1740,7 @@ document.querySelectorAll('.navtab').forEach(function(tab){
     if(!reviews[detailId])reviews[detailId]=[];
     var nick='我';
     try{var s=JSON.parse(localStorage.getItem('holdcost_session_v1')||'null');if(s&&s.nick)nick=s.nick}catch(e){}
-    reviews[detailId].push({user:nick,mine:true,rate:5,text:text,time:'刚刚'});
+    reviews[detailId].push({user:nick,mine:true,rate:5,text:text,time:'刚刚',ts:Date.now()});
     saveReviews();
     renderAll();
     window.cloudCloseDetail();
