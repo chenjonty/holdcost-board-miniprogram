@@ -656,6 +656,8 @@ body.cloud-active header{display:none}
 .cl-dt-input{width:100%;min-height:76px;border:1.5px solid var(--line);border-radius:14px;padding:11px 13px;font-size:13px;font-family:inherit;resize:vertical;outline:none;color:var(--text);background:var(--card);line-height:1.6}
 .cl-dt-input:focus{border-color:var(--purple)}
 .cl-dt-submit{width:100%;height:44px;border:none;border-radius:14px;background:linear-gradient(120deg,var(--purple),#9B6BFF);color:#fff;font-size:14px;font-weight:800;margin-top:10px;cursor:pointer;font-family:inherit}
+.cl-revoke{width:100%;height:40px;border:1px solid #FFD0DA;border-radius:14px;background:#FFF4F7;color:#E6316C;font-size:13px;font-weight:800;margin-top:14px;cursor:pointer;font-family:inherit}
+.cl-revoke:active{background:#FFE8EF}
 .cl-dt-revs{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
 .cl-rev{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .cl-rev:last-child{border-bottom:none}
@@ -1258,6 +1260,7 @@ document.addEventListener('click',function(e){
     case 'openInbox':if(window.cloudOpenInbox)window.cloudOpenInbox();break;
     case 'closeInbox':if(window.cloudCloseInbox)window.cloudCloseInbox();break;
     case 'openVerify':if(window.cloudOpenVerify)window.cloudOpenVerify();break;
+    case 'revokeShare':if(window.cloudRevokeShare)window.cloudRevokeShare();break;
     case 'closeVerify':if(window.cloudCloseVerify)window.cloudCloseVerify();break;
     case 'pickVerify':if(window.cloudPickVerify)window.cloudPickVerify();break;
     case 'submitVerify':if(window.cloudSubmitVerify)window.cloudSubmitVerify();break;
@@ -1693,6 +1696,25 @@ document.querySelectorAll('.navtab').forEach(function(tab){
   })}
   function allShares(){return SHARES.concat(myShares).map(applyVerify)}
   function findShare(id){return allShares().find(function(x){return x.id===id})}
+  function isMyShare(id){return myShares.some(function(x){return x.id===id})}
+  // 撤销我发布到共享广场的分享（含清理关联的评价/点赞/认证/消息已读）
+  window.cloudRevokeShare=function(){
+    var id=detailId;if(!id||!isMyShare(id))return;
+    var sh=findShare(id);
+    if(!confirm('确定撤销这条分享吗？\n「'+(sh?sh.device:'')+'」将从共享广场移除，相关评价与点赞也会一并清除。'))return;
+    myShares=myShares.filter(function(x){return x.id!==id});saveMyShares();
+    try{delete reviews[id];saveReviews()}catch(e){}
+    try{delete liked[id];localStorage.setItem(LIKE_KEY,JSON.stringify(liked))}catch(e){}
+    try{delete verifies[id];saveVerifies()}catch(e){}
+    // 清理评价回复里指向该分享的消息已读记录
+    try{
+      Object.keys(msgRead).forEach(function(k){if(k.indexOf(id+'|')===0)delete msgRead[k]});
+      localStorage.setItem(MSG_KEY,JSON.stringify(msgRead));
+    }catch(e){}
+    window.cloudCloseDetail();
+    renderAll();
+    toast('已撤销分享');
+  };
   var detailId=null, curRate=0, replyTo=-1;
   function avgRating(id){
     var r=reviews[id]||[];if(!r.length)return 0;
@@ -1731,7 +1753,8 @@ document.querySelectorAll('.navtab').forEach(function(tab){
       '<div class="cl-dt-sec">💬 写下你的评价</div>'+
       '<textarea class="cl-dt-input" id="clRevText" placeholder="说说你的看法：值不值、好用吗、有什么建议…"></textarea>'+
       '<button class="cl-dt-submit" data-act="clSubmitReview">发布评价</button>'+
-      '<div class="cl-dt-revs"><div class="cl-dt-sec">🗣️ 全部评价（'+cnt+'）</div><div id="clRevList">'+revHtml+'</div></div>';
+      '<div class="cl-dt-revs"><div class="cl-dt-sec">🗣️ 全部评价（'+cnt+'）</div><div id="clRevList">'+revHtml+'</div></div>'+
+      (isMyShare(id)?'<button class="cl-revoke" data-act="revokeShare">撤销这条分享</button>':'');
     document.getElementById('clDetailMask').style.display='flex';
     if(replyTo>=0){var ri=document.getElementById('clReplyInput');if(ri)setTimeout(function(){ri.focus()},80)}
   };
