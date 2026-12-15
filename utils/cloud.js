@@ -5,6 +5,9 @@
 
 const STORE = require('./store.js');
 
+// 数据变更后触发云端同步（未登录/未开通云开发时自动降级为 no-op）
+function touch() { try { STORE.cloudTouch(); } catch (e) {} }
+
 /* ---------- 设备图标映射 ---------- */
 const ICO = { phone: '📱', car: '🚗', laptop: '💻', tablet: '📱', cleaner: '🧹', vip: '🏋️', headphone: '🎧', camera: '📷', watch: '⌚', game: '🎮', book: '📚', band: '⌚', kindle: '📖', keyboard: '⌨️' };
 const ICBG = { phone: '#D6ECFF', car: '#FFF0C9', laptop: '#D3F5EA', tablet: '#E6DEFF', cleaner: '#D6F3F6', vip: '#FFE2D2', headphone: '#D6F3F6', camera: '#FFE0D2', watch: '#E0E4FF', game: '#F3E5F5', book: '#D6ECFF', band: '#E0E4FF', kindle: '#FFF0C9', keyboard: '#F3E5F5' };
@@ -50,12 +53,12 @@ function rankScope() {
   if (_rankScope === null) { _rankScope = get(K.SCOPE, 'all'); if (_rankScope !== 'all' && _rankScope !== 'friends') _rankScope = 'all'; }
   return _rankScope;
 }
-function saveLiked() { setJSON(K.LIKE, liked()); }
-function saveMyShares() { setJSON(K.MY_SHARE, myShares()); }
-function saveVerifies() { setJSON(K.VERIFY, verifies()); }
-function saveReviews() { setJSON(K.REVIEW, reviews()); }
-function saveMsgRead() { setJSON(K.MSGREAD, msgRead()); }
-function setScope(scope) { _rankScope = scope; set(K.SCOPE, scope); }
+function saveLiked() { setJSON(K.LIKE, liked()); touch(); }
+function saveMyShares() { setJSON(K.MY_SHARE, myShares()); touch(); }
+function saveVerifies() { setJSON(K.VERIFY, verifies()); touch(); }
+function saveReviews() { setJSON(K.REVIEW, reviews()); touch(); }
+function saveMsgRead() { setJSON(K.MSGREAD, msgRead()); touch(); }
+function setScope(scope) { _rankScope = scope; set(K.SCOPE, scope); touch(); }
 
 /* ---------- 初始化：演示互动 + 老评论时间迁移 ---------- */
 function initCloud() {
@@ -272,9 +275,14 @@ function revokeShare(id) {
 /* ---------- 订单凭证认证 ---------- */
 function verifyShare(id, proof) { verifies()[id] = { verified: '订单已验', proof: proof }; saveVerifies(); }
 
+// 云端 pull 覆盖本地存储后，清空惰性缓存以便重新读取最新数据
+function reloadFromLocal() {
+  _liked = null; _myShares = null; _verifies = null; _reviews = null; _msgRead = null; _rankScope = null;
+}
+
 module.exports = {
   ICO, ICBG, SHARES, K,
-  initCloud, relTime, dispTime, clockTime, cmtTime,
+  initCloud, reloadFromLocal, relTime, dispTime, clockTime, cmtTime,
   allShares, findShare, isMyShare, sorted, decorate, reviewCount, avgRating,
   toggleLike, myNick, myAvatar, takenNames, nickTaken, renameInData, syncMyAvatar,
   decorateReviews, submitReview, sendReply,

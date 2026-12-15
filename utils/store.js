@@ -2,6 +2,12 @@
 // 与 H5 版《设备持有成本-可视化看板》保持一致的口径：
 //   按天摊销 = 价格 ÷ 持有天数；按次摊销 = 价格 ÷ 使用次数
 // 同步 H5 改造：详情弹窗按次物品可增减使用次数（changeUses）
+// 云端同步：所有写操作后 touch() 触发按 openid 上传（未登录/未开通云开发时自动降级）
+
+const sync = require('./sync.js');
+
+// 数据变更后打脏标记，防抖推送到云端（sync 内部判断登录态）
+function touch() { try { sync.markDirty(); } catch (e) {} }
 
 const ITEMS_KEY = 'holdcost_items_v1';
 const SESSION_KEY = 'holdcost_session_v1';
@@ -76,6 +82,7 @@ function initIfNeeded() {
     const raw = wx.getStorageSync(ITEMS_KEY);
     if (!raw) {
       wx.setStorageSync(ITEMS_KEY, DEFAULT_ITEMS.map(enrich));
+      touch();
     }
   } catch (e) {
     // 存储不可用时静默，使用内存数据
@@ -95,6 +102,7 @@ function loadItems() {
 function saveItems(items) {
   try {
     wx.setStorageSync(ITEMS_KEY, items.map(enrich));
+    touch();
   } catch (e) {}
 }
 
@@ -171,6 +179,7 @@ function getSession() {
 }
 function setSession(s) {
   try { s ? wx.setStorageSync(SESSION_KEY, s) : wx.removeStorageSync(SESSION_KEY); } catch (e) {}
+  touch();
 }
 
 // 主题
@@ -179,6 +188,7 @@ function currentTheme() {
 }
 function setTheme(id) {
   try { wx.setStorageSync(THEME_KEY, id); } catch (e) {}
+  touch();
 }
 function themeClass() {
   const t = THEMES.find(x => x.id === currentTheme());
@@ -191,6 +201,7 @@ function getHeroBg() {
 }
 function setHeroBg(path) {
   try { path ? wx.setStorageSync(HERO_BG_KEY, path) : wx.removeStorageSync(HERO_BG_KEY); } catch (e) {}
+  touch();
 }
 
 // ===== 按次物品：办卡日期 + 有效期 → 过期信息（对齐 H5 calcExpire/expireInfo）=====
@@ -216,12 +227,14 @@ function getBg() {
 }
 function setBg(path) {
   try { path ? wx.setStorageSync(BG_KEY, path) : wx.removeStorageSync(BG_KEY); } catch (e) {}
+  touch();
 }
 function getBgFit() {
   try { return wx.getStorageSync(BG_FIT_KEY) || 'cover'; } catch (e) { return 'cover'; }
 }
 function setBgFit(fit) {
   try { wx.setStorageSync(BG_FIT_KEY, fit || 'cover'); } catch (e) {}
+  touch();
 }
 function getBgAlpha() {
   try {
@@ -231,6 +244,7 @@ function getBgAlpha() {
 }
 function setBgAlpha(v) {
   try { wx.setStorageSync(BG_ALPHA_KEY, Math.max(0, Math.min(100, Number(v)))); } catch (e) {}
+  touch();
 }
 function getBgPos() {
   try {
@@ -240,6 +254,7 @@ function getBgPos() {
 }
 function setBgPos(o) {
   try { wx.setStorageSync(BG_POS_KEY, o); } catch (e) {}
+  touch();
 }
 
 // ===== 顶部横幅背景展示方式（cover / stretch / center）=====
@@ -248,6 +263,7 @@ function getHeroBgFit() {
 }
 function setHeroBgFit(fit) {
   try { wx.setStorageSync(HERO_BG_FIT_KEY, fit || 'cover'); } catch (e) {}
+  touch();
 }
 
 // ===== 明细表排序（对齐 H5 sortKey/sortDir）=====
@@ -286,6 +302,12 @@ function changeUses(id, delta) {
   return nv;
 }
 
+// ===== 云端同步：登录拿 openid / 拉取云端数据覆盖本地 =====
+function cloudLogin(cb) { try { return sync.login(cb); } catch (e) { cb && cb(''); } }
+function cloudPull(cb) { try { return sync.pullAll(cb); } catch (e) { cb && cb(false, null); } }
+function cloudLogout() { try { sync.logout(); } catch (e) {} }
+function cloudOpenid() { try { return sync.getOpenid(); } catch (e) { return ''; } }
+
 module.exports = {
   ITEMS_KEY, SESSION_KEY, THEME_KEY, HERO_BG_KEY,
   BG_KEY, BG_FIT_KEY, BG_ALPHA_KEY, BG_POS_KEY, HERO_BG_FIT_KEY,
@@ -296,5 +318,6 @@ module.exports = {
   getHeroBg, setHeroBg, getHeroBgFit, setHeroBgFit,
   calcExpire, expireInfo, sortItems,
   getBg, setBg, getBgFit, setBgFit, getBgAlpha, setBgAlpha, getBgPos, setBgPos,
-  changeUses
+  changeUses,
+  cloudLogin, cloudPull, cloudLogout, cloudOpenid, cloudTouch: touch
 };
