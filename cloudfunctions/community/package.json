@@ -1,0 +1,9 @@
+{
+  "name": "community",
+  "version": "1.0.0",
+  "description": "真实微信好友关系 + 跨用户社区分享流（holdcost 持有成本看板）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

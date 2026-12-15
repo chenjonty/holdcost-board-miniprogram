@@ -141,6 +141,15 @@ Page({
             store.setSession({ user: uid, openid: openid || '', nick: nick, avatar: '', avEmoji: '', avBg: '' });
             // 主动推送一次，确保新会话立即上云
             try { require('../../utils/sync.js').pushAll(); } catch (e) {}
+            // 若从好友转发卡片进入，登录后兑现好友绑定
+            try {
+              const app = getApp();
+              if (app && app.globalData.pendingInviter) {
+                cloud.bindFriend(app.globalData.pendingInviter, function (ok) {
+                  if (ok) { app.globalData.pendingInviter = ''; wx.showToast({ title: '已与好友建立连接 👥', icon: 'none' }); }
+                });
+              }
+            } catch (e) {}
             self.refresh();
             wx.showToast({
               title: openid ? '登录成功 · 数据已云端同步' : '登录成功（本地模式）',

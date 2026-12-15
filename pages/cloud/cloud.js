@@ -18,6 +18,8 @@ Page({
     podium: [],
     feed: [],
     unread: 0,
+    isReal: false,
+    friendTip: '',
 
     // 详情弹窗
     showDetail: false,
@@ -64,6 +66,26 @@ Page({
   },
 
   refresh() {
+    const self = this;
+    const scope = cloud.rankScope();
+    // 真实模式：已登录时从云端拉取社区流（all=全站 / friends=我+好友）
+    if (cloud.cloudFeedAvailable() || require('../../utils/sync.js').isLoggedIn()) {
+      cloud.fetchFeed(scope, function (ok, res) {
+        cloud.setActiveFeed(res.shares, ok);  // ok=false 时保留本地演示流
+        self._render();
+        if (ok && scope === 'friends') {
+          self.setData({ friendTip: (res.friendCount || 0) > 0 ? ('已连接 ' + res.friendCount + ' 位微信好友') : '还没有好友，转发小程序给微信好友即可建立连接' });
+        }
+      });
+    } else {
+      cloud.setActiveFeed([], false);
+      this._render();
+      this.setData({ friendTip: '登录后可查看真实微信好友的分享' });
+    }
+    this.setData({ scope: scope, scopeText: scope === 'friends' ? '仅好友' : '所有人' });
+  },
+
+  _render() {
     const mode = this.data.rankMode, scope = cloud.rankScope();
     const arr = cloud.sorted(mode, scope);
     const order = [1, 0, 2], medal = ['🥇', '🥈', '🥉'];
@@ -76,7 +98,7 @@ Page({
       return { cls: cls[pos], pos: pos, medal: medal[oi], id: x.id, avText: d.avText, avatar: x.avatar, avbg: x.avbg, name: x.user, val: val, color: ['#FFD76A', '#D8DEE8', '#F0B98A'][oi], bar: heights[pos] };
     });
     const feed = arr.map(function (x) { return cloud.decorate(x); });
-    this.setData({ podium: podium, feed: feed, scope: scope, scopeText: scope === 'friends' ? '仅好友' : '所有人' });
+    this.setData({ podium: podium, feed: feed, isReal: cloud.isRealMode() });
   },
 
   setRankMode(e) { this.setData({ rankMode: e.currentTarget.dataset.mode }); this.refresh(); },
@@ -446,6 +468,26 @@ Page({
     }, 900);
   },
   reVerify() { this.setData({ verifyProof: '', verifyCheck: null, verifyAmount: '', verifyResult: '', verifyBusy: false, verifyOcr: null }); },
+
+  // 转发给微信好友：path 带我的 openid，对方点开后自动结为好友
+  onShareAppMessage() {
+    let openid = '';
+    try { openid = require('../../utils/sync.js').getOpenid(); } catch (e) {}
+    const path = '/pages/cloud/cloud' + (openid ? '?inviter=' + encodeURIComponent(openid) : '');
+    return {
+      title: '🌊 云海共享 · 看看大家的设备到底值不值',
+      path: path
+    };
+  },
+
+  // 主动邀请好友：提示用右上角转发
+  inviteFriend() {
+    wx.showModal({
+      title: '邀请微信好友',
+      content: '点击右上角「···」→「转发给朋友」，好友点开卡片后即与你结为好友，之后「仅好友」范围就能看到彼此的分享。',
+      confirmText: '知道了', showCancel: false
+    });
+  },
 
   openInbox() { this.setData({ showInbox: true, inbox: cloud.inboxList() }); },
   closeInbox() { this.setData({ showInbox: false }); },

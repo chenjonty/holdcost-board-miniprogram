@@ -14,9 +14,11 @@
         <text>🔔</text>
         <view class="cl-badge" wx:if="{{unread>0}}">{{unread>99?'99+':unread}}</view>
       </view>
+      <view class="cl-invite-btn" bindtap="inviteFriend">👥 邀请</view>
       <view class="cl-share-btn" bindtap="openShare">＋ 分享设备</view>
     </view>
   </view>
+  <view class="cl-mode-tip" wx:if="{{scope==='friends'}}">{{friendTip}}</view>
 
   <!-- 排行 tab + 范围 -->
   <view class="cl-bar">
@@ -80,7 +82,7 @@
       </view>
     </view>
   </view>
-  <view class="cl-footer">数据来自社区演示 · 认证与互动仅保存在本机</view>
+  <view class="cl-footer">{{isReal?'云端实时数据 · 好友关系与分享来自真实微信账号':'数据来自社区演示 · 登录后可切换为真实好友与云端分享'}}</view>
 </view>
 
 <!-- ===== 设备详情弹窗 ===== -->

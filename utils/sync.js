@@ -81,6 +81,17 @@ function markDirty(delay) {
   }, delay || 800);
 }
 
+// 调用 community 云函数（真实好友 / 社区分享流），未登录或云开发不可用时回调 {ok:false}
+function community(action, data, cb) {
+  if (!getOpenid() || !available()) { cb && cb({ ok: false, err: '未登录或云开发不可用' }); return; }
+  wx.cloud.callFunction({
+    name: 'community',
+    data: Object.assign({ action: action }, data || {}),
+    success: function (res) { cb && cb(res && res.result || { ok: false }); },
+    fail: function (err) { cb && cb({ ok: false, err: (err && err.errMsg) || 'callFunction 失败' }); }
+  });
+}
+
 // 从云端拉取数据覆盖本地。回调 cb(success, data)
 function pullAll(cb) {
   const oid = getOpenid();
@@ -103,5 +114,6 @@ function logout() { setOpenid(''); }
 module.exports = {
   SYNC_KEYS,
   available, getOpenid, setOpenid, isLoggedIn,
-  login, pushAll, pullAll, markDirty, logout, call
+  login, pushAll, pullAll, markDirty, logout, call,
+  community
 };

@@ -4,9 +4,71 @@
 //   昵称占用池 / 改名同步 / 相对时间与具体评论时刻
 
 const STORE = require('./store.js');
+const SYNC = require('./sync.js');
 
 // 数据变更后触发云端同步（未登录/未开通云开发时自动降级为 no-op）
 function touch() { try { STORE.cloudTouch(); } catch (e) {} }
+
+/* ---------- 真实好友 / 跨用户社区流（云开发，降级为本地演示） ---------- */
+// 云端社区是否可用（已登录 + 云函数返回成功）
+let _cloudFeedOk = false;
+// 把云端 post 归一化为本地分享结构（供 decorate / 详情复用）
+function postToShare(p) {
+  return {
+    id: p._id || p.id, user: p.nick || '微信用户', av: p.av || '🙂', avbg: p.avbg || '#E6DEFF',
+    avatar: p.avatar || '', friend: true, owner: p.owner, mine: !!p.mine,
+    device: p.device || '设备', icon: p.icon || 'phone', cat: p.cat || '数码',
+    price: p.price || 0, days: p.days || 0, uses: p.uses || 0, type: p.type || 'day',
+    cost: p.cost || 0, unit: p.unit || '/天', note: p.note || '',
+    vtype: p.vtype || 'warn', verified: p.verified || '未认证',
+    likes: p.likeCount || 0, cloudLiked: !!p.likedByMe, createdAt: p.createdAt || 0,
+    realMode: true, time: relTime(p.createdAt) || '刚刚'
+  };
+}
+// 拉取社区流。cb(ok, { shares, friendCount, real })
+function fetchFeed(scope, cb) {
+  if (!SYNC.isLoggedIn()) { cb && cb(false, { shares: [], friendCount: 0, real: false }); return; }
+  const mine = { openid: SYNC.getOpenid(), nick: myNick(), avatar: myAvatar().avatar, av: myAvatar().av, avbg: myAvatar().avbg };
+  SYNC.community('feed', { scope: scope, mine: mine }, function (r) {
+    if (r && r.ok) {
+      _cloudFeedOk = true;
+      const shares = (r.posts || []).map(postToShare);
+      cb && cb(true, { shares: shares, friendCount: r.friendCount, real: true });
+    } else {
+      cb && cb(false, { shares: [], friendCount: 0, real: false });
+    }
+  });
+}
+// 转发卡片进来时，与邀请人建立好友关系
+function bindFriend(friendOpenid, cb) {
+  if (!SYNC.isLoggedIn() || !friendOpenid) { cb && cb(false); return; }
+  SYNC.community('bind', { friendOpenid: friendOpenid }, function (r) {
+    if (r && r.ok && Array.isArray(r.friends)) _friendIdsCache = r.friends;
+    cb && cb(!!(r && r.ok && !r.self));
+  });
+}
+let _friendIdsCache = null;
+function myFriends(cb) {
+  if (!SYNC.isLoggedIn()) { cb && cb([]); return; }
+  SYNC.community('friends', {}, function (r) {
+    const list = (r && r.ok && r.friends) ? r.friends : [];
+    _friendIdsCache = list; cb && cb(list);
+  });
+}
+// 发布分享到云端（失败静默降级：仍保留本地分享）
+function publishPost(post, cb) {
+  if (!SYNC.isLoggedIn()) { cb && cb(false); return; }
+  SYNC.community('publish', { post: post }, function (r) { cb && cb(!!(r && r.ok)); });
+}
+function removePost(id, cb) {
+  if (!SYNC.isLoggedIn()) { cb && cb(false); return; }
+  SYNC.community('remove', { id: id }, function (r) { cb && cb(!!(r && r.ok)); });
+}
+function cloudLike(id, on, cb) {
+  if (!SYNC.isLoggedIn()) { cb && cb(false); return; }
+  SYNC.community('like', { id: id, on: on }, function (r) { cb && cb(!!(r && r.ok)); });
+}
+function cloudFeedAvailable() { return _cloudFeedOk && SYNC.isLoggedIn(); }
 
 /* ---------- 设备图标映射 ---------- */
 const ICO = { phone: '📱', car: '🚗', laptop: '💻', tablet: '📱', cleaner: '🧹', vip: '🏋️', headphone: '🎧', camera: '📷', watch: '⌚', game: '🎮', book: '📚', band: '⌚', kindle: '📖', keyboard: '⌨️' };
@@ -113,9 +175,29 @@ function applyVerify(x) {
   const v = verifies()[x.id];
   return v ? Object.assign({}, x, { vtype: 'ok', verified: v.verified || '订单已验', proof: v.proof }) : x;
 }
-function allShares() { return SHARES.concat(myShares()).map(applyVerify); }
+// 当前展示的社区流：
+//   realMode=true  → 云端真实数据（_activeFeed 可能为空，绝不回退到预设演示）
+//   realMode=false → 本地预设 8 条 + 本机分享（未登录 / 云函数降级）
+let _activeFeed = [];
+let _realMode = false;
+function allShares() {
+  if (_realMode) {
+    // 云端流 + 本机尚未上云的分享（按 id 去重，云端优先）
+    const seen = {}, out = [];
+    _activeFeed.forEach(function (s) { seen[s.id] = 1; out.push(s); });
+    myShares().forEach(function (s) { if (!seen[s.id]) { seen[s.id] = 1; out.push(s); } });
+    return out.map(applyVerify);
+  }
+  return SHARES.concat(myShares()).map(applyVerify);
+}
 function findShare(id) { return allShares().find(function (x) { return x.id === id; }); }
-function isMyShare(id) { return myShares().some(function (x) { return x.id === id; }); }
+function isMyShare(id) {
+  if (myShares().some(function (x) { return x.id === id; })) return true;
+  if (_realMode) { const s = _activeFeed.find(function (x) { return x.id === id; }); return !!(s && (s.mine || s.owner === SYNC.getOpenid())); }
+  return false;
+}
+function setActiveFeed(shares, real) { _activeFeed = shares || []; _realMode = !!real; }
+function isRealMode() { return _realMode; }
 
 function sorted(mode, scope) {
   scope = scope || rankScope();
@@ -127,7 +209,8 @@ function sorted(mode, scope) {
 }
 // 视图加工：补女生头像字段、点赞态、评论数、时长文案、认证徽章、图标
 function decorate(x) {
-  const isL = !!liked()[x.id];
+  const real = !!x.realMode;
+  const isL = real ? !!x.cloudLiked : !!liked()[x.id];
   return Object.assign({}, x, {
     isMine: isMyShare(x.id),
     ico: ICO[x.icon] || '📦', icobg: ICBG[x.icon] || '#EFEAF8',
@@ -136,7 +219,7 @@ function decorate(x) {
     durText: x.type === 'day' ? ('持有 ' + x.days + ' 天') : ('已用 ' + x.uses + ' 次'),
     costFmt: '¥' + Number(x.cost).toFixed(2),
     priceText: Number(x.price).toLocaleString('zh-CN'),
-    liked: isL, likeCount: (x.likes || 0) + (isL ? 1 : 0),
+    liked: isL, likeCount: real ? (x.likes || 0) : ((x.likes || 0) + (isL ? 1 : 0)),
     reviewCount: reviewCount(x.id)
   });
 }
@@ -149,7 +232,18 @@ function avgRating(id) {
 }
 
 /* ---------- 点赞 ---------- */
-function toggleLike(id) { liked()[id] = !liked()[id]; saveLiked(); return !!liked()[id]; }
+function toggleLike(id) {
+  if (_realMode) {
+    // 真实模式：云函数按 openid 去重记录，本地即时翻转状态，计数由下次拉取刷新
+    const s = _activeFeed.find(function (x) { return x.id === id; });
+    if (!s) return false;
+    s.cloudLiked = !s.cloudLiked;
+    s.likes = Math.max(0, (s.likes || 0) + (s.cloudLiked ? 1 : -1));
+    cloudLike(id, s.cloudLiked);
+    return s.cloudLiked;
+  }
+  liked()[id] = !liked()[id]; saveLiked(); return !!liked()[id];
+}
 
 /* ---------- 昵称与头像 ---------- */
 function myNick() {
@@ -260,7 +354,11 @@ function inboxUnread() { return buildInbox().filter(function (m) { return !m.own
 function markRead(key) { msgRead()[key] = true; saveMsgRead(); }
 
 /* ---------- 分享设备 ---------- */
-function shareDevice(rec) { myShares().unshift(rec); saveMyShares(); }
+function shareDevice(rec) {
+  myShares().unshift(rec); saveMyShares();
+  // 同步发布到云端社区流（失败静默降级：本地分享仍在）
+  publishPost(Object.assign({}, rec, { createdAt: Date.now(), note: rec.note || '' }));
+}
 // 撤销我的分享并清理关联数据
 function revokeShare(id) {
   if (!isMyShare(id)) return false;
@@ -269,6 +367,7 @@ function revokeShare(id) {
   const lk = liked(); delete lk[id]; saveLiked();
   const vf = verifies(); delete vf[id]; saveVerifies();
   const mr = msgRead(); Object.keys(mr).forEach(function (k) { if (k.indexOf(id + '|') === 0) delete mr[k]; }); saveMsgRead();
+  removePost(id);
   return true;
 }
 
@@ -278,6 +377,7 @@ function verifyShare(id, proof) { verifies()[id] = { verified: '订单已验', p
 // 云端 pull 覆盖本地存储后，清空惰性缓存以便重新读取最新数据
 function reloadFromLocal() {
   _liked = null; _myShares = null; _verifies = null; _reviews = null; _msgRead = null; _rankScope = null;
+  _activeFeed = []; _realMode = false; _cloudFeedOk = false;
 }
 
 module.exports = {
@@ -288,5 +388,8 @@ module.exports = {
   decorateReviews, submitReview, sendReply,
   inboxList, inboxUnread, markRead,
   shareDevice, revokeShare, verifyShare,
-  rankScope, setScope
+  rankScope, setScope,
+  // 真实好友 / 社区流
+  fetchFeed, setActiveFeed, isRealMode, cloudFeedAvailable,
+  bindFriend, myFriends, publishPost, removePost, cloudLike
 };

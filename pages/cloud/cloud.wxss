@@ -9,6 +9,8 @@
 .cl-icon-btn { position: relative; width: 72rpx; height: 72rpx; border-radius: 22rpx; background: var(--card); border: 1rpx solid var(--glass-brd); display: flex; align-items: center; justify-content: center; font-size: 34rpx; box-shadow: 0 8rpx 20rpx rgba(124,92,255,0.08); }
 .cl-badge { position: absolute; top: -8rpx; right: -8rpx; min-width: 34rpx; height: 34rpx; padding: 0 8rpx; border-radius: 17rpx; background: #FF3B6B; color: #fff; font-size: 19rpx; font-weight: 800; display: flex; align-items: center; justify-content: center; border: 2rpx solid #fff; }
 .cl-share-btn { height: 72rpx; padding: 0 24rpx; border-radius: 22rpx; background: linear-gradient(135deg,var(--pink),var(--purple)); color: #fff; font-size: 26rpx; font-weight: 800; display: flex; align-items: center; box-shadow: 0 10rpx 22rpx rgba(124,92,255,0.22); }
+.cl-invite-btn { height: 72rpx; padding: 0 20rpx; border-radius: 22rpx; background: var(--card); border: 1rpx solid var(--glass-brd); color: var(--purple); font-size: 24rpx; font-weight: 800; display: flex; align-items: center; box-shadow: 0 8rpx 20rpx rgba(124,92,255,0.08); }
+.cl-mode-tip { margin: -8rpx 0 20rpx; padding: 14rpx 20rpx; border-radius: 16rpx; background: #F6F2FF; color: var(--purple); font-size: 22rpx; font-weight: 600; }
 
 /* 排行 tab */
 .cl-bar { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; margin-bottom: 22rpx; }
