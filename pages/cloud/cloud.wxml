@@ -1,1 +1,247 @@
-<view class="page-wrap">共享广场</view>
+<view class="page-wrap {{themeCls}}">
+
+  <!-- 顶部操作栏 -->
+  <view class="cl-top">
+    <view class="cl-title">
+      <view class="cl-h1">🌊 云海共享</view>
+      <view class="cl-sub">看看大家的设备，到底值不值</view>
+    </view>
+    <view class="cl-top-btns">
+      <view class="cl-icon-btn" bindtap="openInbox">
+        <text>🔔</text>
+        <view class="cl-badge" wx:if="{{unread>0}}">{{unread>99?'99+':unread}}</view>
+      </view>
+      <view class="cl-share-btn" bindtap="openShare">＋ 分享设备</view>
+    </view>
+  </view>
+
+  <!-- 排行 tab + 范围 -->
+  <view class="cl-bar">
+    <view class="cl-rtabs">
+      <view class="cl-rtab {{rankMode===item.key?'on':''}}" wx:for="{{rankTabs}}" wx:key="key" data-mode="{{item.key}}" bindtap="setRankMode">{{item.label}}</view>
+    </view>
+    <view class="cl-scope" bindtap="toggleScope">{{scopeText}} ⇄</view>
+  </view>
+
+  <!-- 领奖台 -->
+  <view class="cl-podium">
+    <view class="cl-pod {{item.cls}}" wx:for="{{podium}}" wx:key="pos" data-id="{{item.id}}" bindtap="openDetail">
+      <block wx:if="{{!item.empty}}">
+        <view class="cl-rank">{{item.medal}}</view>
+        <view class="cl-av" style="background:{{item.avbg}}">
+          <image wx:if="{{item.avatar}}" src="{{item.avatar}}" class="cl-av-img" mode="aspectFill"/>
+          <text wx:else>{{item.avText}}</text>
+        </view>
+        <view class="cl-name">{{item.name}}</view>
+        <view class="cl-val" style="color:{{item.color}}">{{item.val}}</view>
+        <view class="cl-bar-{{item.bar}}"></view>
+      </block>
+    </view>
+  </view>
+
+  <!-- 分享列表 -->
+  <view class="cl-list-hd">
+    <text>共享广场</text>
+    <text class="cl-list-tip">点击卡片查看详情并评价</text>
+  </view>
+  <view class="cl-feed">
+    <view class="cl-share" wx:for="{{feed}}" wx:key="id" data-id="{{item.id}}" bindtap="openDetail">
+      <view class="cs-hd">
+        <view class="cl-av sm" style="background:{{item.avbg}}">
+          <image wx:if="{{item.avatar}}" src="{{item.avatar}}" class="cl-av-img" mode="aspectFill"/>
+          <text wx:else>{{item.avText}}</text>
+        </view>
+        <view class="cs-uinfo">
+          <view class="cs-uname">{{item.user}}
+            <text class="cl-vbadge {{item.vtype==='ok'?'ok':'warn'}}">{{item.verifiedText}}</text>
+          </view>
+          <view class="cs-utime">{{item.time}} · 分享到社区</view>
+        </view>
+      </view>
+      <view class="cs-dev">
+        <view class="cs-dico" style="background:{{item.icbg}}">{{item.ico}}</view>
+        <view class="cs-dmain">
+          <view class="cs-dname">{{item.device}}</view>
+          <view class="cs-dmeta">{{item.cat}} · ¥{{item.priceText}} · {{item.durText}}</view>
+        </view>
+        <view class="cs-dcost"><b>{{item.costFmt}}</b><span>{{item.unit}}</span></view>
+      </view>
+      <view class="cs-ft">
+        <view class="cs-note">“{{item.note}}”</view>
+        <view class="cs-actions">
+          <view class="cs-comment" data-id="{{item.id}}" catchtap="openDetail">💬 <text>{{item.reviewCount}}</text></view>
+          <view class="cs-like {{item.liked?'on':''}}" data-id="{{item.id}}" catchtap="toggleLike">
+            <text>{{item.liked?'❤️':'🤍'}}</text><text>{{item.likeCount}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+  <view class="cl-footer">数据来自社区演示 · 认证与互动仅保存在本机</view>
+</view>
+
+<!-- ===== 设备详情弹窗 ===== -->
+<view class="mask" wx:if="{{showDetail}}" bindtap="closeDetail">
+  <view class="sheet detail-sheet" catchtap="noop">
+    <view class="sheet-x" bindtap="closeDetail">×</view>
+    <block wx:if="{{detail}}">
+      <view class="dt-head">
+        <view class="cl-av" style="background:{{detail.avbg}}">
+          <image wx:if="{{detail.avatar}}" src="{{detail.avatar}}" class="cl-av-img" mode="aspectFill"/>
+          <text wx:else>{{detail.avText}}</text>
+        </view>
+        <view>
+          <view class="dt-hn">{{detail.user}}
+            <text class="cl-vbadge {{detail.vtype==='ok'?'ok':'warn'}}">{{detail.verifiedText}}</text>
+          </view>
+          <view class="dt-ht">{{detail.time}} · 分享到社区</view>
+        </view>
+      </view>
+      <view class="dt-dev">
+        <view class="cs-dico" style="background:{{detail.icbg}}">{{detail.ico}}</view>
+        <view class="cs-dmain">
+          <view class="cs-dname">{{detail.device}}</view>
+          <view class="cs-dmeta">{{detail.cat}} · ¥{{detail.priceText}} · {{detail.durText}}</view>
+        </view>
+        <view class="cs-dcost"><b>{{detail.costFmt}}</b><span>{{detail.unit}}</span></view>
+      </view>
+      <view class="dt-note">“{{detail.note}}”</view>
+
+      <view class="dt-vpass" wx:if="{{detail.vtype==='ok'}}">✅ 已认证 · {{detail.verified}}
+        <image wx:if="{{detail.proof}}" src="{{detail.proof}}" class="dt-vproof" mode="aspectFill"/>
+      </view>
+      <view class="dt-vapply" wx:else>
+        <view class="va-tx"><b>⚠️ 这条分享还未认证</b><span>上传购买订单凭证，核验后加 ✅ 标识，数据更可信</span></view>
+        <view class="va-btn" data-id="{{detail.id}}" bindtap="openVerify">申请认证</view>
+      </view>
+
+      <view class="dt-sec">💬 写下你的评价</view>
+      <view class="dt-stars">
+        <text wx:for="{{starNums}}" wx:key="*this" class="dt-star {{rate>=item?'on':''}}" data-n="{{item}}" bindtap="setRate">★</text>
+        <text class="dt-rate-lb">{{rateLabel}}</text>
+      </view>
+      <textarea class="dt-input" value="{{revText}}" bindinput="onRevText" placeholder="说说你的看法：值不值、好用吗…" maxlength="200"/>
+      <view class="dt-submit" bindtap="submitReview">发布评价</view>
+
+      <view class="dt-revs">
+        <view class="dt-sec">🗣️ 全部评价（{{detail.reviewCount}}）</view>
+        <view wx:if="{{detailReviews.length===0}}" class="dt-empty">还没有评价，来当第一个吧 ✨</view>
+        <view class="dt-rev" wx:for="{{detailReviews}}" wx:key="idx">
+          <view class="dt-ravat" data-idx="{{item.idx}}" bindtap="tapReply">🙂</view>
+          <view class="dt-rbody">
+            <view class="dt-rn" data-idx="{{item.idx}}" bindtap="tapReply">{{item.user}} · {{item.time}}</view>
+            <view class="dt-rt">{{item.text}}</view>
+            <view class="dt-rstars">{{item.stars}}</view>
+            <view class="dt-replies" wx:if="{{item.replies.length}}">
+              <view class="dt-reply" wx:for="{{item.replies}}" wx:for-item="rp" wx:key="index">
+                <text class="rrn">{{rp.user}}</text><text class="rrt">：{{rp.text}}</text>
+              </view>
+            </view>
+            <view class="dt-replybox" wx:if="{{replyTo===item.idx}}">
+              <input class="dt-replyinput" value="{{replyText}}" bindinput="onReplyText" placeholder="回复 {{item.user}}…" confirm-type="send" bindconfirm="sendReply"/>
+              <view class="dt-repliesend" bindtap="sendReply">发送</view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="dt-revoke" wx:if="{{detail.isMine}}" bindtap="revokeShare">撤销这条分享</view>
+    </block>
+  </view>
+</view>
+
+<!-- ===== 分享设备弹窗 ===== -->
+<view class="mask" wx:if="{{showShare}}" bindtap="closeShare">
+  <view class="sheet share-sheet" catchtap="noop">
+    <view class="sheet-x" bindtap="closeShare">×</view>
+    <view class="sheet-hd">分享设备到社区</view>
+    <view class="sheet-sub">选择一件你的设备，看看它的持有成本</view>
+    <view class="sh-label">① 选择设备</view>
+    <scroll-view scroll-y class="sh-pick">
+      <view class="sh-opt {{selIdx===item.idx?'sel':''}}" wx:for="{{pickList}}" wx:key="idx" data-i="{{item.idx}}" bindtap="pickDevice">
+        <view class="cs-dico" style="background:{{item.icbg}}">{{item.ico}}</view>
+        <view class="sh-pinfo"><b>{{item.name}}</b><span>{{item.desc}}</span></view>
+        <view class="sh-chk">{{selIdx===item.idx?'✓':''}}</view>
+      </view>
+      <view wx:if="{{pickList.length===0}}" class="sh-empty">还没有设备，请先在「添加数据」录入</view>
+    </scroll-view>
+
+    <view class="sv-switch-row" bindtap="toggleShareVerify">
+      <view class="sv-tx"><b>② 增加订单校验</b><span>上传凭证并核对金额，通过后带 ✅ 认证标识</span></view>
+      <view class="sv-switch {{shareVerifyOn?'on':''}}"><view class="sv-knob"></view></view>
+    </view>
+
+    <view class="sv-box" wx:if="{{shareVerifyOn}}">
+      <view class="vf-drop" bindtap="chooseShareProof">
+        <block wx:if="{{shareProof}}"><image src="{{shareProof}}" class="vf-preview" mode="aspectFit"/></block>
+        <block wx:else><b>＋</b> 点击上传订单凭证截图</block>
+      </view>
+      <view wx:if="{{shareProofCheck&&shareProofCheck.checking}}" class="vf-check">🔍 正在检测凭证图像…</view>
+      <view wx:elif="{{shareProofCheck&&!shareProofCheck.checking&&shareProofCheck.valid}}" class="vf-check ok">✅ 图像检测通过 · {{shareProofCheck.detail}}</view>
+      <view wx:elif="{{shareProofCheck&&!shareProofCheck.checking&&!shareProofCheck.valid}}" class="vf-check bad">⚠️ 图像检测未通过 · {{shareProofCheck.reason}}</view>
+      <view class="vf-amt" wx:if="{{shareProofCheck&&shareProofCheck.valid}}">
+        <view class="vf-amt-label">凭证上的实付金额（元）*</view>
+        <input class="vf-amt-input" type="digit" value="{{shareAmount}}" bindinput="onShareAmount" placeholder="填写订单截图上的实付金额"/>
+        <view class="vf-amt-tip">需与所选设备购买价核对，一致方可分享</view>
+      </view>
+    </view>
+
+    <view class="sh-confirm" bindtap="confirmShare">确认分享</view>
+  </view>
+</view>
+
+<!-- ===== 订单认证弹窗 ===== -->
+<view class="mask" wx:if="{{showVerify}}" bindtap="closeVerify">
+  <view class="sheet verify-sheet" catchtap="noop">
+    <view class="sheet-x" bindtap="closeVerify">×</view>
+    <view class="sheet-hd">订单凭证认证</view>
+    <view class="sheet-sub">上传购买订单截图，核验金额后加 ✅ 标识</view>
+
+    <block wx:if="{{verifyResult==='scanning'}}">
+      <view class="vf-scan">⏳ 正在识别订单信息…<view class="vf-scan-sub">校验凭证图像与金额</view></view>
+    </block>
+    <block wx:elif="{{verifyResult==='ok'}}">
+      <view class="vf-result ok"><view class="vf-ic">✅</view><b>认证成功</b><span>凭证图像检测通过、金额一致，已加「订单已验」标识</span></view>
+    </block>
+    <block wx:elif="{{verifyResult==='fail'}}">
+      <view class="vf-result fail"><view class="vf-ic">⚠️</view><b>核验未通过</b><span>识别到凭证金额 ¥{{verifyAmt}}，与分享价 ¥{{verifyReal}} 不一致，请上传相符的凭证后重试。</span></view>
+      <view class="sh-confirm" bindtap="reVerify">重新上传凭证</view>
+    </block>
+    <block wx:else>
+      <view class="vf-drop" bindtap="chooseVerifyProof">
+        <block wx:if="{{verifyProof}}"><image src="{{verifyProof}}" class="vf-preview" mode="aspectFit"/></block>
+        <block wx:else><b>＋</b> 点击上传订单凭证截图<br><text class="vf-mini">演示用，仅保存在本机</text></block>
+      </view>
+      <view wx:if="{{verifyCheck&&verifyCheck.checking}}" class="vf-check">🔍 正在检测凭证图像…</view>
+      <view wx:elif="{{verifyCheck&&!verifyCheck.checking&&verifyCheck.valid}}" class="vf-check ok">✅ 图像检测通过 · {{verifyCheck.detail}}</view>
+      <view wx:elif="{{verifyCheck&&!verifyCheck.checking&&!verifyCheck.valid}}" class="vf-check bad">⚠️ 图像检测未通过 · {{verifyCheck.reason}}</view>
+      <view class="vf-amt" wx:if="{{verifyCheck&&verifyCheck.valid}}">
+        <view class="vf-amt-label">凭证上的实付金额（元）*</view>
+        <input class="vf-amt-input" type="digit" value="{{verifyAmount}}" bindinput="onVerifyAmount" placeholder="填写订单截图上的实付金额"/>
+      </view>
+      <view class="sh-confirm" wx:if="{{verifyCheck&&verifyCheck.valid}}" bindtap="submitVerify">提交核验</view>
+    </block>
+  </view>
+</view>
+
+<!-- ===== 消息通知弹窗 ===== -->
+<view class="mask" wx:if="{{showInbox}}" bindtap="closeInbox">
+  <view class="sheet inbox-sheet" catchtap="noop">
+    <view class="sheet-x" bindtap="closeInbox">×</view>
+    <view class="sheet-hd">互动消息</view>
+    <view class="sheet-sub">你的评价、回复和别人对你的回复</view>
+    <view wx:if="{{inbox.length===0}}" class="msg-empty">暂时没有互动记录～</view>
+    <view class="msg-item {{item.unread?'unread':''}}" wx:for="{{inbox}}" wx:key="key" data-key="{{item.key}}" bindtap="tapMessage">
+      <view class="msg-av" style="background:{{item.avatar.avbg}}">
+        <image wx:if="{{item.avatar.avatar}}" src="{{item.avatar.avatar}}" class="cl-av-img" mode="aspectFill"/>
+        <text wx:else>{{item.avatar.av||'🙂'}}</text>
+      </view>
+      <view class="msg-body">
+        <view class="msg-row"><text class="msg-from">{{item.from}}</text><text class="msg-act {{item.own?'own':''}}">{{item.action}}</text><text class="msg-time">{{item.time}}</text></view>
+        <view class="msg-text">“{{item.text}}”</view>
+        <view class="msg-dev">📱 {{item.device}} · 点击查看 ›</view>
+      </view>
+      <view class="msg-dot" wx:if="{{item.unread}}"></view>
+    </view>
+  </view>
+</view>

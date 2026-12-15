@@ -126,6 +126,7 @@ function sorted(mode, scope) {
 function decorate(x) {
   const isL = !!liked()[x.id];
   return Object.assign({}, x, {
+    isMine: isMyShare(x.id),
     ico: ICO[x.icon] || '📦', icobg: ICBG[x.icon] || '#EFEAF8',
     avText: x.avatar ? '' : (x.av || '🙂'),
     verifiedText: x.vtype === 'ok' ? ('✓ ' + (x.verified || '订单已验')) : '⚠ 未认证',
