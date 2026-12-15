@@ -28,7 +28,31 @@ Page({
     nickInput: '',
     // 头像选择弹窗
     showAvatarPick: false,
-    avList: AV_LIST
+    avList: AV_LIST,
+
+    // 整屏背景控制
+    globalBg: '',
+    bgFit: 'cover',
+    bgFits: [
+      { key: 'cover', label: '铺满全屏（保持比例）' },
+      { key: 'stretch', label: '拉伸铺满整屏' },
+      { key: 'contain', label: '完整显示（留边）' },
+      { key: 'center', label: '居中原图' }
+    ],
+    bgFitIndex: 0,
+    bgAlpha: 70,
+    bgX: 50, bgY: 50, bgZoom: 100,
+    // 顶部横幅展示方式
+    heroFit: 'cover',
+    heroFits: [
+      { key: 'cover', label: '铺满（保持比例）' },
+      { key: 'stretch', label: '拉伸铺满' },
+      { key: 'center', label: '居中原图' }
+    ],
+    heroFitIndex: 0,
+    // 排行范围
+    rankScope: 'all',
+    rankScopeText: '所有人'
   },
 
   onLoad() {
@@ -50,13 +74,26 @@ Page({
   refresh() {
     const theme = store.currentTheme();
     const t = store.THEMES.find(x => x.id === theme) || store.THEMES[0];
+    const bgFit = store.getBgFit();
+    const fitIdx = Math.max(0, this.data.bgFits.findIndex(x => x.key === bgFit));
+    const heroFit = store.getHeroBgFit();
+    const heroIdx = Math.max(0, this.data.heroFits.findIndex(x => x.key === heroFit));
+    const pos = store.getBgPos();
+    const scope = cloud.rankScope();
     this.setData({
       themeCls: store.themeClass(),
       theme,
       themeName: t.name,
       session: store.getSession(),
       heroBg: store.getHeroBg(),
-      unread: cloud.inboxUnread()
+      unread: cloud.inboxUnread(),
+      globalBg: store.getBg(),
+      bgFit: bgFit, bgFitIndex: fitIdx,
+      bgAlpha: store.getBgAlpha(),
+      bgX: Math.round((pos.x || 0) * 100), bgY: Math.round((pos.y || 0) * 100), bgZoom: Math.round((pos.zoom || 1) * 100),
+      heroFit: heroFit, heroFitIndex: heroIdx,
+      rankScope: scope,
+      rankScopeText: scope === 'friends' ? '仅好友' : '所有人'
     });
   },
 
@@ -201,6 +238,79 @@ Page({
         store.setHeroBg('');
         this.refresh();
         wx.showToast({ title: '已移除顶部横幅背景', icon: 'success' });
+      }
+    });
+  },
+
+  // 顶部横幅展示方式
+  onHeroFit(e) {
+    const idx = Number(e.detail.value);
+    const fit = this.data.heroFits[idx].key;
+    store.setHeroBgFit(fit);
+    this.refresh();
+    wx.showToast({ title: '顶部横幅展示方式已更新', icon: 'none' });
+  },
+
+  // ===== 整屏自定义背景 =====
+  pickGlobalBg() {
+    wx.chooseMedia({
+      count: 1, mediaType: ['image'], sourceType: ['album', 'camera'],
+      success: (res) => {
+        const temp = res.tempFiles[0].tempFilePath;
+        wx.saveFile({
+          tempFilePath: temp,
+          success: (saved) => { store.setBg(saved.savedFilePath); this.refresh(); wx.showToast({ title: '整屏背景已更新', icon: 'success' }); },
+          fail: () => { store.setBg(temp); this.refresh(); wx.showToast({ title: '整屏背景已更新', icon: 'success' }); }
+        });
+      }
+    });
+  },
+  removeGlobalBg() {
+    wx.showModal({
+      title: '移除整屏背景',
+      content: '移除整屏背景图片，恢复默认界面？',
+      success: (r) => {
+        if (!r.confirm) return;
+        store.setBg('');
+        this.refresh();
+        wx.showToast({ title: '已移除整屏背景', icon: 'success' });
+      }
+    });
+  },
+  onBgFit(e) {
+    const idx = Number(e.detail.value);
+    store.setBgFit(this.data.bgFits[idx].key);
+    this.refresh();
+    wx.showToast({ title: '展示范围已更新', icon: 'none' });
+  },
+  onBgAlpha(e) {
+    const v = Number(e.detail.value);
+    store.setBgAlpha(v);
+    this.setData({ bgAlpha: v });
+  },
+  onBgX(e) { this.setBgPosField('x', Number(e.detail.value)); },
+  onBgY(e) { this.setBgPosField('y', Number(e.detail.value)); },
+  onBgZoom(e) { this.setBgPosField('zoom', Number(e.detail.value) / 100); this.setData({ bgZoom: Number(e.detail.value) }); },
+  setBgPosField(field, value) {
+    const pos = store.getBgPos();
+    pos[field] = field === 'zoom' ? value : value / 100;
+    store.setBgPos(pos);
+  },
+  resetBgPos() {
+    store.setBgPos({ x: 0.5, y: 0.5, zoom: 1 });
+    this.refresh();
+    wx.showToast({ title: '展示位置已重置', icon: 'none' });
+  },
+
+  // 共享排行范围设置（对齐 H5 openRankScope）
+  openRankScope() {
+    wx.showActionSheet({
+      itemList: ['🌐 所有人', '👥 仅好友'],
+      success: (r) => {
+        const scope = r.tapIndex === 1 ? 'friends' : 'all';
+        cloud.setScope(scope);
+        this.refresh();
+        wx.showToast({ title: scope === 'friends' ? '已切换为「仅好友」排行' : '已切换为「所有人」排行', icon: 'none' });
       }
     });
   }

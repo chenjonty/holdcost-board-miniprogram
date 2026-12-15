@@ -96,14 +96,63 @@
         </view>
       </view>
 
+      <!-- 共享排行范围 -->
+      <view class="set-section">
+        <view class="set-row" bindtap="openRankScope">
+          <view class="set-ico" style="background:#EDE5FF">☁️</view>
+          <view class="set-txt"><b>共享社区排行范围</b><span>与所有人还是仅好友比较</span></view>
+          <view class="set-val">{{rankScopeText}}</view>
+          <view class="arrow">›</view>
+        </view>
+      </view>
+
       <!-- 顶部横幅背景 -->
       <view class="set-section">
         <view class="set-label">🌅 顶部「我的设备」背景</view>
         <view class="bg-pick" bindtap="pickHeroBg">
-          <view class="bg-thumb" style="background-image:url({{heroBg}});background-size:cover;background-position:center;"></view>
+          <view class="bg-thumb" style="background-image:url({{heroBg}});background-size:{{heroFit==='stretch'?'100% 100%':(heroFit==='center'?'auto':'cover')}};background-position:center;"></view>
           <view class="bg-pick-txt">{{heroBg?'点击更换图片':'点击上传图片，铺满顶部横幅'}}</view>
         </view>
+        <view class="bg-ctrl-line">
+          <text class="bg-ctrl-lb">展示方式</text>
+          <picker mode="selector" range="{{heroFits}}" range-key="label" value="{{heroFitIndex}}" bindchange="onHeroFit">
+            <view class="bg-fit-pick">{{heroFits[heroFitIndex].label}} ▾</view>
+          </picker>
+        </view>
         <view class="bg-remove" wx:if="{{heroBg}}" bindtap="removeHeroBg">移除背景，恢复跟随主题</view>
+      </view>
+
+      <!-- 整屏自定义背景 -->
+      <view class="set-section">
+        <view class="set-label">🖼️ 整屏自定义背景</view>
+        <view class="bg-pick" bindtap="pickGlobalBg">
+          <view class="bg-thumb" style="background-image:url({{globalBg}});background-size:cover;background-position:center;"></view>
+          <view class="bg-pick-txt">{{globalBg?'点击更换整屏背景':'点击上传整屏背景图'}}</view>
+        </view>
+        <view class="bg-ctrl-line">
+          <text class="bg-ctrl-lb">展示范围</text>
+          <picker mode="selector" range="{{bgFits}}" range-key="label" value="{{bgFitIndex}}" bindchange="onBgFit">
+            <view class="bg-fit-pick">{{bgFits[bgFitIndex].label}} ▾</view>
+          </picker>
+        </view>
+        <view class="bg-slider-row">
+          <text class="bg-ctrl-lb">卡片透明度 {{bgAlpha}}%</text>
+          <slider min="0" max="100" value="{{bgAlpha}}" bindchanging="onBgAlpha" bindchange="onBgAlpha" activeColor="#A25CFF" block-color="#A25CFF" block-size="18"/>
+        </view>
+        <view class="bg-slider-row">
+          <text class="bg-ctrl-lb">水平位置 {{bgX}}%</text>
+          <slider min="0" max="100" value="{{bgX}}" bindchanging="onBgX" bindchange="onBgX" activeColor="#A25CFF" block-color="#A25CFF" block-size="18"/>
+        </view>
+        <view class="bg-slider-row">
+          <text class="bg-ctrl-lb">垂直位置 {{bgY}}%</text>
+          <slider min="0" max="100" value="{{bgY}}" bindchanging="onBgY" bindchange="onBgY" activeColor="#A25CFF" block-color="#A25CFF" block-size="18"/>
+        </view>
+        <view class="bg-slider-row">
+          <text class="bg-ctrl-lb">缩放 {{bgZoom}}%</text>
+          <slider min="100" max="300" value="{{bgZoom}}" bindchanging="onBgZoom" bindchange="onBgZoom" activeColor="#A25CFF" block-color="#A25CFF" block-size="18"/>
+        </view>
+        <view class="bg-remove" wx:if="{{globalBg}}" bindtap="resetBgPos">重置展示位置</view>
+        <view class="bg-remove" wx:if="{{globalBg}}" bindtap="removeGlobalBg">移除整屏背景</view>
       </view>
 
     </view>

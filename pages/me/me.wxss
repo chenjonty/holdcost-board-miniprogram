@@ -64,3 +64,18 @@
 .av-grid { display: flex; flex-wrap: wrap; gap: 18rpx; }
 .av-opt { width: calc(12.5% - 16rpx); aspect-ratio: 1; border-radius: 20rpx; display: flex; align-items: center; justify-content: center; font-size: 44rpx; border: 4rpx solid transparent; box-sizing: border-box; }
 .av-opt.on { border-color: var(--purple); }
+
+/* 排行范围设置行 */
+.set-row { display: flex; align-items: center; gap: 18rpx; padding: 18rpx 0; }
+.set-ico { width: 68rpx; height: 68rpx; border-radius: 18rpx; display: flex; align-items: center; justify-content: center; font-size: 34rpx; flex: 0 0 68rpx; }
+.set-txt { flex: 1; display: flex; flex-direction: column; gap: 4rpx; }
+.set-txt b { font-size: 27rpx; font-weight: 800; color: var(--ink); }
+.set-txt span { font-size: 21rpx; color: var(--sub); }
+.set-val { font-size: 24rpx; color: var(--sub); }
+.set-row .arrow { font-size: 34rpx; color: var(--sub); }
+/* 背景展示方式 / 滑块行 */
+.bg-ctrl-line { display: flex; align-items: center; justify-content: space-between; margin-top: 18rpx; }
+.bg-ctrl-lb { font-size: 23rpx; font-weight: 700; color: var(--sub); }
+.bg-fit-pick { font-size: 23rpx; font-weight: 700; color: var(--purple); background: var(--bg); padding: 12rpx 20rpx; border-radius: 14rpx; }
+.bg-slider-row { margin-top: 20rpx; }
+.bg-slider-row .bg-ctrl-lb { display: block; margin-bottom: 6rpx; }
