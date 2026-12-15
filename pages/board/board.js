@@ -70,5 +70,20 @@ Page({
 
   closeDetail() { this.setData({ showDetail: false }); },
 
+  // 详情内增减使用次数（仅按次物品）：实时保存并重算成本，弹窗保持打开
+  changeUses(e) {
+    const delta = Number(e.currentTarget.dataset.delta) || 0;
+    const d = this.data.detail;
+    if (!d || d.type === 'day') return;
+    const nv = store.changeUses(d.id, delta);
+    if (nv === null) {
+      wx.showToast({ title: '使用次数最少为 1 次', icon: 'none' });
+      return;
+    }
+    this.refresh();
+    const updated = this.data.items.find(x => x.id === d.id);
+    if (updated) this.setData({ detail: updated });
+  },
+
   noop() {}
 });

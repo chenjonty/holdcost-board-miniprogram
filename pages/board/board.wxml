@@ -144,7 +144,16 @@
     </view>
     <view class="detail-grid">
       <view class="detail-cell"><view class="dc-l">购买价格</view><view class="dc-v">{{detail.priceFmt}}</view></view>
-      <view class="detail-cell"><view class="dc-l">{{detail.type==='day'?'持有天数':'使用次数'}}</view><view class="dc-v">{{detail.type==='day'?detail.days+' 天':detail.uses+' 次'}}</view></view>
+      <view class="detail-cell">
+        <view class="dc-l">{{detail.type==='day'?'持有天数':'使用次数'}}</view>
+        <view class="dc-v">
+          {{detail.type==='day'?detail.days+' 天':detail.uses+' 次'}}
+          <view class="uses-ctl" wx:if="{{detail.type!=='day'}}">
+            <view class="uc-btn" data-delta="1" bindtap="changeUses">▲</view>
+            <view class="uc-btn" data-delta="-1" bindtap="changeUses">▼</view>
+          </view>
+        </view>
+      </view>
       <view class="detail-cell"><view class="dc-l">购买日期</view><view class="dc-v">{{detail.date||'—'}}</view></view>
       <view class="detail-cell"><view class="dc-l">保修状态</view><view class="dc-v">{{detail.status||'—'}}</view></view>
     </view>
@@ -153,5 +162,7 @@
       <view class="dcost-v">{{detail.costText}}</view>
       <view class="dcost-sub">{{detail.type==='day'?'价格 ÷ 持有天数':'价格 ÷ 使用次数'}}</view>
     </view>
+    <!-- 按次物品：确定按钮点击关闭弹窗；按天物品保持原样 -->
+    <button class="detail-confirm" wx:if="{{detail.type!=='day'}}" bindtap="closeDetail">✓ 确定</button>
   </view>
 </view>
