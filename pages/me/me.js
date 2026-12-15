@@ -52,7 +52,12 @@ Page({
     heroFitIndex: 0,
     // 排行范围
     rankScope: 'all',
-    rankScopeText: '所有人'
+    rankScopeText: '所有人',
+    // 好友管理弹窗
+    showFriends: false,
+    friendList: [],
+    friendLoading: false,
+    friendCount: 0
   },
 
   onLoad() {
@@ -95,6 +100,13 @@ Page({
       rankScope: scope,
       rankScopeText: scope === 'friends' ? '仅好友' : '所有人'
     });
+    // 加载好友数量（登录后）
+    const self = this;
+    if (require('../../utils/sync.js').isLoggedIn()) {
+      cloud.myFriends(function (list) { self.setData({ friendCount: (list || []).length }); });
+    } else {
+      this.setData({ friendCount: 0 });
+    }
   },
 
   // 生成一个避开社区占用昵称的模拟微信昵称
@@ -349,6 +361,52 @@ Page({
         cloud.setScope(scope);
         this.refresh();
         wx.showToast({ title: scope === 'friends' ? '已切换为「仅好友」排行' : '已切换为「所有人」排行', icon: 'none' });
+      }
+    });
+  },
+
+  // 转发卡片带我的 openid：好友点开即自动结为好友
+  onShareAppMessage() {
+    let openid = '';
+    try { openid = require('../../utils/sync.js').getOpenid(); } catch (e) {}
+    const path = '/pages/cloud/cloud' + (openid ? '?inviter=' + encodeURIComponent(openid) : '');
+    return { title: '🌊 云海共享 · 看看大家的设备到底值不值', path: path };
+  },
+
+  // 好友管理：打开弹窗并加载好友列表
+  openFriends() {
+    if (!require('../../utils/sync.js').isLoggedIn()) {
+      wx.showModal({ title: '登录后管理好友', content: '请先登录微信，才能查看与删除好友。', confirmText: '知道了', showCancel: false });
+      return;
+    }
+    this.setData({ showFriends: true, friendList: [], friendLoading: true });
+    this.loadFriends();
+  },
+  loadFriends() {
+    const self = this;
+    cloud.myFriends(function (list) {
+      self.setData({ friendList: list || [], friendLoading: false, friendCount: (list || []).length });
+    });
+  },
+  closeFriends() { this.setData({ showFriends: false }); },
+  // 删除好友：二次确认后解除关系，刷新列表
+  deleteFriend(e) {
+    const openid = e.currentTarget.dataset.openid;
+    const name = e.currentTarget.dataset.name || '这位好友';
+    if (!openid) return;
+    const self = this;
+    wx.showModal({
+      title: '删除好友', content: '确定与「' + name + '」解除好友关系吗？解除后「仅好友」范围将不再显示对方的分享。',
+      confirmColor: '#F06B9D',
+      success: function (r) {
+        if (!r.confirm) return;
+        wx.showLoading({ title: '处理中…', mask: true });
+        cloud.removeFriend(openid, function (ok) {
+          wx.hideLoading();
+          if (!ok) { wx.showToast({ title: '删除失败，请重试', icon: 'none' }); return; }
+          self.loadFriends();
+          wx.showToast({ title: '已删除好友', icon: 'success' });
+        });
       }
     });
   }

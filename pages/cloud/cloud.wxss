@@ -9,7 +9,6 @@
 .cl-icon-btn { position: relative; width: 72rpx; height: 72rpx; border-radius: 22rpx; background: var(--card); border: 1rpx solid var(--glass-brd); display: flex; align-items: center; justify-content: center; font-size: 34rpx; box-shadow: 0 8rpx 20rpx rgba(124,92,255,0.08); }
 .cl-badge { position: absolute; top: -8rpx; right: -8rpx; min-width: 34rpx; height: 34rpx; padding: 0 8rpx; border-radius: 17rpx; background: #FF3B6B; color: #fff; font-size: 19rpx; font-weight: 800; display: flex; align-items: center; justify-content: center; border: 2rpx solid #fff; }
 .cl-share-btn { height: 72rpx; padding: 0 24rpx; border-radius: 22rpx; background: linear-gradient(135deg,var(--pink),var(--purple)); color: #fff; font-size: 26rpx; font-weight: 800; display: flex; align-items: center; box-shadow: 0 10rpx 22rpx rgba(124,92,255,0.22); }
-.cl-invite-btn { height: 72rpx; padding: 0 20rpx; border-radius: 22rpx; background: var(--card); border: 1rpx solid var(--glass-brd); color: var(--purple); font-size: 24rpx; font-weight: 800; display: flex; align-items: center; box-shadow: 0 8rpx 20rpx rgba(124,92,255,0.08); }
 .cl-mode-tip { margin: -8rpx 0 20rpx; padding: 14rpx 20rpx; border-radius: 16rpx; background: #F6F2FF; color: var(--purple); font-size: 22rpx; font-weight: 600; }
 
 /* 排行 tab */
@@ -183,12 +182,3 @@
 .ocr-line.hl { background: #FFF3D6; margin: 4rpx -8rpx; padding: 8rpx; border-radius: 10rpx; }
 .ocr-line.hl b { color: #E08900; font-weight: 800; }
 .ocr-mock.real { color: #0A9B6C; background: #DFF7EC; }
-
-/* 好友管理弹窗 */
-.friend-sheet .sheet-hd { margin-top: 4rpx; }
-.fr-invite { margin: 8rpx 0 20rpx; text-align: center; padding: 20rpx; border-radius: 16rpx; background: linear-gradient(135deg,var(--pink),var(--purple)); color: #fff; font-size: 26rpx; font-weight: 800; }
-.fr-empty { padding: 36rpx 20rpx; text-align: center; font-size: 23rpx; color: var(--sub); line-height: 1.7; }
-.fr-item { display: flex; align-items: center; gap: 18rpx; padding: 18rpx 4rpx; border-bottom: 1rpx solid var(--line); }
-.fr-av { width: 80rpx; height: 80rpx; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40rpx; overflow: hidden; flex: 0 0 auto; }
-.fr-name { flex: 1; font-size: 27rpx; font-weight: 700; color: var(--ink); }
-.fr-del { flex: 0 0 auto; padding: 12rpx 26rpx; border-radius: 14rpx; background: #FFECEF; color: #F0456B; font-size: 23rpx; font-weight: 800; }

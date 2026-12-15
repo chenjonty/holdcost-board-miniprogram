@@ -14,7 +14,6 @@
         <text>🔔</text>
         <view class="cl-badge" wx:if="{{unread>0}}">{{unread>99?'99+':unread}}</view>
       </view>
-      <view class="cl-invite-btn" bindtap="inviteFriend">👥 好友</view>
       <view class="cl-share-btn" bindtap="openShare">＋ 分享设备</view>
     </view>
   </view>
@@ -277,28 +276,6 @@
         <view class="msg-dev">📱 {{item.device}} · 点击查看 ›</view>
       </view>
       <view class="msg-dot" wx:if="{{item.unread}}"></view>
-    </view>
-  </view>
-</view>
-
-<!-- ===== 好友管理弹窗 ===== -->
-<view class="mask" wx:if="{{showFriends}}" bindtap="closeFriends">
-  <view class="sheet friend-sheet" catchtap="noop">
-    <view class="sheet-x" bindtap="closeFriends">×</view>
-    <view class="sheet-hd">👥 我的微信好友</view>
-    <view class="sheet-sub">「仅好友」范围只显示你和好友的分享</view>
-
-    <view class="fr-invite" bindtap="inviteTip">＋ 邀请微信好友（转发卡片）</view>
-
-    <view wx:if="{{friendLoading}}" class="fr-empty">正在加载好友…</view>
-    <view wx:elif="{{friendList.length===0}}" class="fr-empty">还没有好友。点上方邀请，把小程序转发给微信好友，对方点开后即成为好友。</view>
-    <view class="fr-item" wx:for="{{friendList}}" wx:key="openid">
-      <view class="fr-av" style="background:{{item.avbg}}">
-        <image wx:if="{{item.avatar}}" src="{{item.avatar}}" class="cl-av-img" mode="aspectFill"/>
-        <text wx:else>{{item.av}}</text>
-      </view>
-      <view class="fr-name">{{item.nick}}</view>
-      <view class="fr-del" data-openid="{{item.openid}}" data-name="{{item.nick}}" catchtap="deleteFriend">删除</view>
     </view>
   </view>
 </view>

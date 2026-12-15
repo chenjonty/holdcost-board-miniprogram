@@ -46,6 +46,12 @@
         <view class="mv" wx:else>暂无新消息</view>
         <view class="arrow">›</view>
       </view>
+      <view class="menu-row" bindtap="openFriends">
+        <view class="mi" style="background:#EDE5FF">👥</view>
+        <view class="ml">我的好友</view>
+        <view class="mv">{{friendCount>0?(friendCount+' 位好友'):'管理好友'}}</view>
+        <view class="arrow">›</view>
+      </view>
       <view class="menu-row" bindtap="openNick">
         <view class="mi" style="background:#E6DEFF">✏️</view>
         <view class="ml">修改昵称</view>
@@ -181,6 +187,25 @@
       </button>
       <view class="av-grid">
         <view class="av-opt {{(!session.avatar&&session.avEmoji===item.e)?'on':''}}" wx:for="{{avList}}" wx:key="e" data-i="{{index}}" bindtap="pickAvatar" style="background:{{item.bg}}">{{item.e}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 好友管理弹窗 -->
+  <view class="mask" wx:if="{{showFriends}}" bindtap="closeFriends">
+    <view class="settings-sheet friend-sheet" catchtap="noop">
+      <view class="settings-x" bindtap="closeFriends">×</view>
+      <view class="settings-hd">👥 我的好友</view>
+      <button class="fr-invite" open-type="share">📤 分享给好友 · 对方点开自动成为好友</button>
+      <view wx:if="{{friendLoading}}" class="fr-empty">正在加载好友…</view>
+      <view wx:elif="{{friendList.length===0}}" class="fr-empty">还没有好友。点上方分享给好友，对方点开后即成为好友。</view>
+      <view class="fr-item" wx:for="{{friendList}}" wx:key="openid">
+        <view class="fr-av" style="background:{{item.avbg}}">
+          <image wx:if="{{item.avatar}}" src="{{item.avatar}}" class="fr-av-img" mode="aspectFill"/>
+          <text wx:else>{{item.av}}</text>
+        </view>
+        <view class="fr-name">{{item.nick}}</view>
+        <view class="fr-del" data-openid="{{item.openid}}" data-name="{{item.nick}}" catchtap="deleteFriend">删除</view>
       </view>
     </view>
   </view>
