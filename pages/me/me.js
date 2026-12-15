@@ -117,23 +117,50 @@ Page({
     wx.showToast({ title: '头像已更新', icon: 'success' });
   },
 
-  // 授权登录：带出模拟微信昵称（可改），校验不占用社区昵称
+  // 授权登录：拿真实 openid → 云端拉取该账号数据 → 校验昵称 → 登录
   login() {
     const self = this;
-    wx.showModal({
-      title: '获取昵称',
-      editable: true,
-      placeholderText: this.wxNick(),
-      success: (r) => {
-        if (!r.confirm) return;
-        const nick = (r.content || '').trim() || self.wxNick();
-        if (cloud.nickTaken(nick)) {
-          wx.showToast({ title: '昵称「' + nick + '」已被社区成员使用', icon: 'none' });
-          return;
-        }
-        store.setSession({ user: 'wx_' + Date.now(), nick: nick, avatar: '', avEmoji: '', avBg: '' });
-        self.refresh();
-        wx.showToast({ title: '登录成功，欢迎 ' + nick, icon: 'success' });
+    wx.showLoading({ title: '正在登录…', mask: true });
+    // 1. 云登录拿真实 openid（未开通云开发时返回空，降级为本地）
+    store.cloudLogin(function (openid) {
+      wx.hideLoading();
+      const doLogin = function () {
+        wx.showModal({
+          title: '获取昵称',
+          editable: true,
+          placeholderText: self.wxNick(),
+          success: function (r) {
+            if (!r.confirm) return;
+            const nick = (r.content || '').trim() || self.wxNick();
+            if (cloud.nickTaken(nick)) {
+              wx.showToast({ title: '昵称「' + nick + '」已被社区成员使用', icon: 'none' });
+              return;
+            }
+            // user 用真实 openid（同一微信跨设备不变），降级时用时间戳
+            const uid = openid || ('wx_' + Date.now());
+            store.setSession({ user: uid, openid: openid || '', nick: nick, avatar: '', avEmoji: '', avBg: '' });
+            // 主动推送一次，确保新会话立即上云
+            try { require('../../utils/sync.js').pushAll(); } catch (e) {}
+            self.refresh();
+            wx.showToast({
+              title: openid ? '登录成功 · 数据已云端同步' : '登录成功（本地模式）',
+              icon: 'success'
+            });
+          }
+        });
+      };
+      // 2. 拿到 openid 先从云端拉取该账号数据覆盖本地（换手机取回数据的关键）
+      if (openid) {
+        wx.showLoading({ title: '正在同步云端数据…', mask: true });
+        store.cloudPull(function (ok) {
+          wx.hideLoading();
+          cloud.reloadFromLocal();
+          self.refresh();
+          doLogin();
+          if (ok) wx.showToast({ title: '已从云端恢复你的数据', icon: 'success', duration: 1500 });
+        });
+      } else {
+        doLogin();
       }
     });
   },
@@ -141,11 +168,13 @@ Page({
   logout() {
     wx.showModal({
       title: '退出登录',
-      content: '确定退出登录吗？',
+      content: '确定退出登录吗？本地与云端数据会保留，下次登录自动恢复',
       confirmColor: '#F06B9D',
       success: (r) => {
         if (!r.confirm) return;
         store.setSession(null);
+        store.cloudLogout();
+        cloud.reloadFromLocal();
         this.refresh();
         wx.showToast({ title: '已退出登录', icon: 'success' });
       }

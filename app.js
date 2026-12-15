@@ -21,6 +21,21 @@ App({
     store.initIfNeeded();
     // 初始化共享社区演示互动数据，并迁移历史评论时间戳
     cloud.initCloud();
+    // 已登录（本地缓存了 openid）→ 启动时自动从云端拉取该账号数据覆盖本地
+    // 这是换手机/重装后自动恢复数据的关键；失败则保留本地数据，静默降级
+    if (store.cloudOpenid && store.cloudOpenid()) {
+      store.cloudPull(function (ok) {
+        if (ok) {
+          cloud.reloadFromLocal();
+          store.refreshToday();
+          // 通知各页面刷新（若已打开）
+          try {
+            const pages = getCurrentPages();
+            pages.forEach(function (p) { if (p && typeof p.refresh === 'function') p.refresh(); });
+          } catch (e) {}
+        }
+      });
+    }
   },
   onShow() {
     // 跨天时刷新"持有天数"基准日
