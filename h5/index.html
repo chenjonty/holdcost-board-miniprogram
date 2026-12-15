@@ -1392,6 +1392,23 @@ document.querySelectorAll('.navtab').forEach(function(tab){
       saveReviews();
     }
   }catch(e){}
+  // 迁移老数据：过去显示"刚刚"的评论/回复没有 ts，补上时间戳以显示具体评论时间
+  (function migrateReviewTime(){
+    try{
+      var changed=false,base=Date.now();
+      Object.keys(reviews).forEach(function(sid){
+        var arr=reviews[sid]||[];
+        arr.forEach(function(r){
+          if(r&&!r.ts&&String(r.time||'').indexOf('刚')>=0){r.ts=base-arr.length*60000;changed=true}
+          var reps=(r&&r.replies)||[];
+          reps.forEach(function(rp){
+            if(rp&&!rp.ts&&String(rp.time||'').indexOf('刚')>=0){rp.ts=base-reps.length*30000;changed=true}
+          });
+        });
+      });
+      if(changed)saveReviews();
+    }catch(e){}
+  })();
   /* ---- 互动消息：别人回复我的评价 ---- */
   var MSG_KEY='holdcost_msgread_v1';
   var msgRead={};
