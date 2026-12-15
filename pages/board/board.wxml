@@ -1,8 +1,11 @@
 <view class="page-wrap {{themeCls}}">
 
+  <!-- 整屏自定义背景层 -->
+  <view wx:if="{{globalBg}}" class="global-bg" style="{{bgLayerStyle}}"></view>
+
   <!-- 顶部横幅（可换背景） -->
-  <view class="hero">
-    <image wx:if="{{heroBg}}" src="{{heroBg}}" class="hero-bg" mode="aspectFill"/>
+  <view class="hero {{heroBg?'hero-bgon':''}}">
+    <image wx:if="{{heroBg}}" src="{{heroBg}}" class="hero-bg {{heroFit==='stretch'?'fit-stretch':(heroFit==='center'?'fit-center':'')}}" mode="{{heroFit==='stretch'?'scaleToFill':(heroFit==='center'?'aspectFit':'aspectFill')}}"/>
     <view wx:if="{{heroBg}}" class="hero-shade"></view>
     <view class="hero-h1">✨ 我的设备 · 持有成本看板</view>
     <view class="hero-p">把每件物品的购买价格，按持有天数或使用次数均摊，看清它每天/每次到底花你多少钱</view>
@@ -32,7 +35,7 @@
   </view>
 
   <!-- 我的物品清单 -->
-  <view class="card">
+  <view class="card" style="{{cardStyle}}">
     <view class="card-hd">
       <view>
         <view class="h2">🎒 我的物品清单</view>
@@ -83,7 +86,7 @@
   </view>
 
   <!-- 资产分布 -->
-  <view class="card">
+  <view class="card" style="{{cardStyle}}">
     <view class="card-hd">
       <view>
         <view class="h2">🍩 资产分布</view>
@@ -101,27 +104,47 @@
     </view>
   </view>
 
+  <!-- 成本下降走势（含时间范围切换） -->
+  <view class="card" style="{{cardStyle}}">
+    <view class="card-hd">
+      <view>
+        <view class="h2">📉 成本下降走势</view>
+        <view class="desc">持有越久，日均成本越低</view>
+      </view>
+    </view>
+    <view class="range-seg">
+      <view class="rs {{trendRange===item.key?'on':''}}" wx:for="{{ranges}}" wx:key="key" data-r="{{item.key}}" bindtap="setRange">{{item.label}}</view>
+    </view>
+    <view wx:if="{{trendHasData}}" class="trend-wrap">
+      <canvas type="2d" id="trendCanvas" class="trend-canvas"></canvas>
+    </view>
+    <view wx:else class="trend-empty">暂无按天物品，添加后即可看到下降曲线</view>
+    <view class="trend-note" wx:if="{{trendHasData}}">{{trendNote}}</view>
+  </view>
+
   <!-- 物品明细 -->
-  <view class="card">
+  <view class="card" style="{{cardStyle}}">
     <view class="card-hd">
       <view>
         <view class="h2">📋 物品明细</view>
-        <view class="desc">按天：价格÷持有天数　按次：价格÷使用次数</view>
+        <view class="desc">点击表头可排序 · 按天：价格÷持有天数　按次：价格÷使用次数</view>
       </view>
     </view>
     <scroll-view scroll-x class="table-scroll">
       <view class="table">
         <view class="tr th">
-          <view class="td">物品</view>
-          <view class="td">类别</view>
-          <view class="td">价格</view>
-          <view class="td">起始/次数</view>
-          <view class="td">摊销</view>
+          <view class="td sort-th {{sortKey==='name'?'act':''}}" data-key="name" bindtap="sortBy">物品 {{sortKey==='name'?(sortDir>0?'▲':'▼'):''}}</view>
+          <view class="td sort-th {{sortKey==='cat'?'act':''}}" data-key="cat" bindtap="sortBy">类别 {{sortKey==='cat'?(sortDir>0?'▲':'▼'):''}}</view>
+          <view class="td sort-th {{sortKey==='price'?'act':''}}" data-key="price" bindtap="sortBy">价格 {{sortKey==='price'?(sortDir>0?'▲':'▼'):''}}</view>
+          <view class="td sort-th {{sortKey==='date'?'act':''}}" data-key="date" bindtap="sortBy">起始 {{sortKey==='date'?(sortDir>0?'▲':'▼'):''}}</view>
+          <view class="td sort-th {{sortKey==='used'?'act':''}}" data-key="used" bindtap="sortBy">已用 {{sortKey==='used'?(sortDir>0?'▲':'▼'):''}}</view>
+          <view class="td sort-th {{sortKey==='cost'?'act':''}}" data-key="cost" bindtap="sortBy">摊销 {{sortKey==='cost'?(sortDir>0?'▲':'▼'):''}}</view>
         </view>
         <view class="tr" wx:for="{{items}}" wx:key="id">
           <view class="td strong">{{item.name}}</view>
           <view class="td">{{item.cat}}</view>
           <view class="td">{{item.priceFmt}}</view>
+          <view class="td">{{item.date||'—'}}</view>
           <view class="td">{{item.usedText}}</view>
           <view class="td cost">{{item.costText}}</view>
         </view>
@@ -154,7 +177,7 @@
           </view>
         </view>
       </view>
-      <view class="detail-cell"><view class="dc-l">购买日期</view><view class="dc-v">{{detail.date||'—'}}</view></view>
+      <view class="detail-cell"><view class="dc-l">{{detail.type==='day'?'购买日期':'办卡日期'}}</view><view class="dc-v">{{detail.type==='day'?(detail.date||'—'):(detail.cardDate||'—')}}</view></view>
       <view class="detail-cell"><view class="dc-l">保修状态</view><view class="dc-v">{{detail.status||'—'}}</view></view>
     </view>
     <view class="detail-cost">
@@ -162,6 +185,13 @@
       <view class="dcost-v">{{detail.costText}}</view>
       <view class="dcost-sub">{{detail.type==='day'?'价格 ÷ 持有天数':'价格 ÷ 使用次数'}}</view>
     </view>
+    <!-- 按天：成本下降迷你走势 -->
+    <view class="d-mini" wx:if="{{detail.type==='day'}}">
+      <view class="dm-h"><text>📉 成本下降走势</text><text class="dm-pct">已摊薄</text></view>
+      <canvas type="2d" id="detailMiniCanvas" class="dm-canvas"></canvas>
+    </view>
+    <!-- 按次：办卡到期提醒 -->
+    <view class="d-expire" wx:if="{{detail.type!=='day'&&detail.expireText}}">{{detail.expireText}}</view>
     <!-- 按次物品：确定按钮点击关闭弹窗；按天物品保持原样 -->
     <button class="detail-confirm" wx:if="{{detail.type!=='day'}}" bindtap="closeDetail">✓ 确定</button>
   </view>
