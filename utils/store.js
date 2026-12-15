@@ -7,6 +7,13 @@ const ITEMS_KEY = 'holdcost_items_v1';
 const SESSION_KEY = 'holdcost_session_v1';
 const THEME_KEY = 'holdcost_theme_v1';
 const HERO_BG_KEY = 'holdcost_hero_bg_v1';
+// 整屏自定义背景（对齐 H5：图片/展示范围/卡片透明度/展示区域位置+缩放）
+const BG_KEY = 'holdcost_bg_v1';
+const BG_FIT_KEY = 'holdcost_bg_fit_v1';
+const BG_ALPHA_KEY = 'holdcost_bg_alpha_v1';
+const BG_POS_KEY = 'holdcost_bg_pos_v1';
+// 顶部横幅背景的展示方式（cover / stretch / center）
+const HERO_BG_FIT_KEY = 'holdcost_hero_bg_fit_v1';
 
 const ICON_META = {
   phone:     { bg: '#D6ECFF', c: '#2196F3', emoji: '📱' },
@@ -186,6 +193,86 @@ function setHeroBg(path) {
   try { path ? wx.setStorageSync(HERO_BG_KEY, path) : wx.removeStorageSync(HERO_BG_KEY); } catch (e) {}
 }
 
+// ===== 按次物品：办卡日期 + 有效期 → 过期信息（对齐 H5 calcExpire/expireInfo）=====
+function calcExpire(cardDate, num, unit) {
+  if (!cardDate || !num || num <= 0) return '';
+  const dt = new Date(String(cardDate).replace(/-/g, '/'));
+  if (isNaN(dt.getTime())) return '';
+  if (unit === 'month') dt.setMonth(dt.getMonth() + num);
+  else dt.setFullYear(dt.getFullYear() + num);
+  return fmtDate(dt);
+}
+function expireInfo(d) {
+  if (!d || d.type !== 'time' || !d.cardDate) return null;
+  const ex = calcExpire(d.cardDate, d.validNum, d.validUnit);
+  if (!ex) return null;
+  const days = Math.round((new Date(ex.replace(/-/g, '/')) - today()) / 86400000);
+  return { date: ex, days: days, expired: days < 0 };
+}
+
+// ===== 整屏自定义背景（对齐 H5 BG_*）=====
+function getBg() {
+  try { return wx.getStorageSync(BG_KEY) || ''; } catch (e) { return ''; }
+}
+function setBg(path) {
+  try { path ? wx.setStorageSync(BG_KEY, path) : wx.removeStorageSync(BG_KEY); } catch (e) {}
+}
+function getBgFit() {
+  try { return wx.getStorageSync(BG_FIT_KEY) || 'cover'; } catch (e) { return 'cover'; }
+}
+function setBgFit(fit) {
+  try { wx.setStorageSync(BG_FIT_KEY, fit || 'cover'); } catch (e) {}
+}
+function getBgAlpha() {
+  try {
+    const v = wx.getStorageSync(BG_ALPHA_KEY);
+    return v === '' || v === null || v === undefined ? 70 : Math.max(0, Math.min(100, Number(v)));
+  } catch (e) { return 70; }
+}
+function setBgAlpha(v) {
+  try { wx.setStorageSync(BG_ALPHA_KEY, Math.max(0, Math.min(100, Number(v)))); } catch (e) {}
+}
+function getBgPos() {
+  try {
+    const o = wx.getStorageSync(BG_POS_KEY);
+    return (o && typeof o.x === 'number') ? o : { x: 0.5, y: 0.5, zoom: 1 };
+  } catch (e) { return { x: 0.5, y: 0.5, zoom: 1 }; }
+}
+function setBgPos(o) {
+  try { wx.setStorageSync(BG_POS_KEY, o); } catch (e) {}
+}
+
+// ===== 顶部横幅背景展示方式（cover / stretch / center）=====
+function getHeroBgFit() {
+  try { return wx.getStorageSync(HERO_BG_FIT_KEY) || 'cover'; } catch (e) { return 'cover'; }
+}
+function setHeroBgFit(fit) {
+  try { wx.setStorageSync(HERO_BG_FIT_KEY, fit || 'cover'); } catch (e) {}
+}
+
+// ===== 明细表排序（对齐 H5 sortKey/sortDir）=====
+function sortItems(items, key, dir) {
+  if (!key) return items.slice();
+  const arr = items.slice();
+  arr.sort(function (a, b) {
+    let va, vb;
+    switch (key) {
+      case 'name': va = a.name || ''; vb = b.name || ''; break;
+      case 'cat': va = a.cat || ''; vb = b.cat || ''; break;
+      case 'price': va = Number(a.price) || 0; vb = Number(b.price) || 0; break;
+      case 'date': va = a.date || ''; vb = b.date || ''; break;
+      case 'used': va = a.type === 'day' ? daysFrom(a.date) : (Number(a.uses) || 0); vb = b.type === 'day' ? daysFrom(b.date) : (Number(b.uses) || 0); break;
+      case 'cost': va = amort(a); vb = amort(b); break;
+      default: va = a[key]; vb = b[key];
+    }
+    if (typeof va === 'string' || typeof vb === 'string') {
+      return String(va).localeCompare(String(vb), 'zh-CN') * dir;
+    }
+    return (va - vb) * dir;
+  });
+  return arr;
+}
+
 // 按 delta 增减某件「按次」物品的使用次数；最少 1 次，按天物品忽略
 // 返回调整后的次数；无需变更或非法时返回 null
 function changeUses(id, delta) {
@@ -201,9 +288,13 @@ function changeUses(id, delta) {
 
 module.exports = {
   ITEMS_KEY, SESSION_KEY, THEME_KEY, HERO_BG_KEY,
+  BG_KEY, BG_FIT_KEY, BG_ALPHA_KEY, BG_POS_KEY, HERO_BG_FIT_KEY,
   ICON_META, ICON_KEYS, CATS, DEFAULT_ITEMS, THEMES,
   refreshToday, enrich, initIfNeeded, loadItems, saveItems,
   daysFrom, amort, fmt, fmt2, fmtDate, summary, categoryStats, insights,
   getSession, setSession, currentTheme, setTheme, themeClass,
-  getHeroBg, setHeroBg, changeUses
+  getHeroBg, setHeroBg, getHeroBgFit, setHeroBgFit,
+  calcExpire, expireInfo, sortItems,
+  getBg, setBg, getBgFit, setBgFit, getBgAlpha, setBgAlpha, getBgPos, setBgPos,
+  changeUses
 };
