@@ -22,7 +22,8 @@
 | action | 参数 | 说明 |
 |---|---|---|
 | `bind` | `{friendOpenid}` | 建立好友（幂等，禁止自加） |
-| `friends` | - | 返回我的好友 openid 列表 |
+| `unbind` | `{friendOpenid}` | 解除好友（删无向边，双方同时解除） |
+| `friends` | - | 返回好友资料列表 `[{openid,nick,avatar,av,avbg}]` + `friendIds` |
 | `publish` | `{post}` | 发布/更新分享（仅自己的） |
 | `remove` | `{id}` | 撤销自己的分享 |
 | `like` | `{id, on}` | 按 openid 点赞/取消 |

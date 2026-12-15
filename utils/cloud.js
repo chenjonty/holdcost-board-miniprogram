@@ -48,11 +48,21 @@ function bindFriend(friendOpenid, cb) {
   });
 }
 let _friendIdsCache = null;
+// 好友资料列表：[{openid,nick,avatar,av,avbg}]
 function myFriends(cb) {
   if (!SYNC.isLoggedIn()) { cb && cb([]); return; }
   SYNC.community('friends', {}, function (r) {
-    const list = (r && r.ok && r.friends) ? r.friends : [];
-    _friendIdsCache = list; cb && cb(list);
+    const list = (r && r.ok && Array.isArray(r.friends)) ? r.friends : [];
+    _friendIdsCache = (r && r.ok && r.friendIds) ? r.friendIds : list.map(function (f) { return f.openid; });
+    cb && cb(list);
+  });
+}
+// 解除好友（删除无向边，双方同时解除）
+function removeFriend(friendOpenid, cb) {
+  if (!SYNC.isLoggedIn() || !friendOpenid) { cb && cb(false); return; }
+  SYNC.community('unbind', { friendOpenid: friendOpenid }, function (r) {
+    if (r && r.ok && Array.isArray(r.friends)) _friendIdsCache = r.friends;
+    cb && cb(!!(r && r.ok));
   });
 }
 // 发布分享到云端（失败静默降级：仍保留本地分享）
@@ -391,5 +401,5 @@ module.exports = {
   rankScope, setScope,
   // 真实好友 / 社区流
   fetchFeed, setActiveFeed, isRealMode, cloudFeedAvailable,
-  bindFriend, myFriends, publishPost, removePost, cloudLike
+  bindFriend, myFriends, removeFriend, publishPost, removePost, cloudLike
 };

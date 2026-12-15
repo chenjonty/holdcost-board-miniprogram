@@ -7,9 +7,11 @@
 //                     好友关系以「无向边」存储，查询某人的好友 = a==me 或 b==me
 //   holdcost_posts   : { _id: postId, owner:<openid>, nick, avatar, av, avbg, device...
 //                        vtype, createdAt, likes:[openid...] }  用户公开发布到社区的设备分享
+//   holdcost_userdata: 复用 userdata 云函数集合，读取好友会话昵称/头像（holdcost_session_v1）
 // action：
 //   bind    —— { friendOpenid } 建立我与对方的好友关系（幂等，禁止自加）
-//   friends —— 返回我的好友 openid 列表
+//   unbind  —— { friendOpenid } 解除好友关系（删除无向边，双方同时解除）
+//   friends —— 返回我的好友列表 [{openid,nick,avatar,av,avbg}] + friendIds:[openid]
 //   publish —— { post } 发布/更新一条分享（仅能改自己的）
 //   remove  —— { id } 撤销一条自己的分享
 //   feed    —— { scope:'all'|'friends', mine:{...} } 返回社区分享流
@@ -22,6 +24,7 @@ const db = cloud.database();
 const _ = db.command;
 const COLL_FRIENDS = 'holdcost_friends';
 const COLL_POSTS = 'holdcost_posts';
+const COLL_USER = 'holdcost_userdata';
 
 exports.main = async (event, context) => {
   const wxCtx = cloud.getWXContext();
@@ -39,6 +42,35 @@ exports.main = async (event, context) => {
   async function friendIds() {
     const r = await db.collection(COLL_FRIENDS).where(_.or([{ a: openid }, { b: openid }])).limit(100).get();
     return (r.data || []).map(function (d) { return d.a === openid ? d.b : d.a; });
+  }
+
+  // 好友资料列表：昵称/头像取自好友自己在 holdcost_userdata 的 session，取不到则用其最近一条分享兜底
+  async function friendProfiles() {
+    const ids = await friendIds();
+    if (!ids.length) return [];
+    const sessions = {}, fromPost = {};
+    try {
+      const r = await db.collection(COLL_USER).where({ _id: _.in(ids) }).limit(100).get();
+      (r.data || []).forEach(function (d) {
+        let s = {};
+        try { s = JSON.parse((d.data && d.data.holdcost_session_v1) || '{}') || {}; } catch (e) {}
+        sessions[d._id] = s;
+      });
+    } catch (e) {}
+    try {
+      const r2 = await db.collection(COLL_POSTS).where({ owner: _.in(ids) }).orderBy('createdAt', 'desc').limit(100).get();
+      (r2.data || []).forEach(function (p) { if (!fromPost[p.owner]) fromPost[p.owner] = p; });
+    } catch (e) {}
+    return ids.map(function (oid) {
+      const s = sessions[oid] || {}, p = fromPost[oid] || {};
+      return {
+        openid: oid,
+        nick: s.nick || s.name || p.nick || '微信好友',
+        avatar: s.avatar || p.avatar || '',
+        av: s.avEmoji || p.av || '🙂',
+        avbg: s.avBg || p.avbg || '#E6DEFF'
+      };
+    });
   }
 
   try {
@@ -60,9 +92,18 @@ exports.main = async (event, context) => {
       return { ok: true, friends: await friendIds() };
     }
 
-    /* -------- 我的好友列表 -------- */
-    if (action === 'friends') {
+    /* -------- 解除好友（双方同时删除无向边） -------- */
+    if (action === 'unbind') {
+      const friend = event.friendOpenid;
+      if (!friend) return { ok: false, err: '缺少好友标识' };
+      const eid = edgeId(openid, friend);
+      try { await db.collection(COLL_FRIENDS).doc(eid).remove(); } catch (e) {}
       return { ok: true, friends: await friendIds() };
+    }
+
+    /* -------- 我的好友列表（含昵称头像） -------- */
+    if (action === 'friends') {
+      return { ok: true, friends: await friendProfiles(), friendIds: await friendIds() };
     }
 
     /* -------- 发布/更新分享 -------- */

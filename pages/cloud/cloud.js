@@ -20,6 +20,10 @@ Page({
     unread: 0,
     isReal: false,
     friendTip: '',
+    // 好友管理弹窗
+    showFriends: false,
+    friendList: [],
+    friendLoading: false,
 
     // 详情弹窗
     showDetail: false,
@@ -480,12 +484,54 @@ Page({
     };
   },
 
-  // 主动邀请好友：提示用右上角转发
-  inviteFriend() {
+  // 好友管理：打开弹窗并加载好友列表
+  inviteFriend() { this.openFriends(); },
+  openFriends() {
+    if (!require('../../utils/sync.js').isLoggedIn()) {
+      wx.showModal({
+        title: '登录后管理好友', content: '请先到「我的」页登录微信，才能查看与删除好友。',
+        confirmText: '知道了', showCancel: false
+      });
+      return;
+    }
+    this.setData({ showFriends: true, friendList: [], friendLoading: true });
+    this.loadFriends();
+  },
+  loadFriends() {
+    const self = this;
+    cloud.myFriends(function (list) {
+      self.setData({ friendList: list || [], friendLoading: false });
+    });
+  },
+  closeFriends() { this.setData({ showFriends: false }); },
+  // 邀请好友：提示用右上角转发
+  inviteTip() {
     wx.showModal({
       title: '邀请微信好友',
       content: '点击右上角「···」→「转发给朋友」，好友点开卡片后即与你结为好友，之后「仅好友」范围就能看到彼此的分享。',
       confirmText: '知道了', showCancel: false
+    });
+  },
+  // 删除好友：二次确认后解除关系，刷新列表与好友流
+  deleteFriend(e) {
+    const openid = e.currentTarget.dataset.openid;
+    const name = e.currentTarget.dataset.name || '这位好友';
+    if (!openid) return;
+    const self = this;
+    wx.showModal({
+      title: '删除好友', content: '确定与「' + name + '」解除好友关系吗？解除后「仅好友」范围将不再显示对方的分享。',
+      confirmColor: '#F06B9D',
+      success: function (r) {
+        if (!r.confirm) return;
+        wx.showLoading({ title: '处理中…', mask: true });
+        cloud.removeFriend(openid, function (ok) {
+          wx.hideLoading();
+          if (!ok) { wx.showToast({ title: '删除失败，请重试', icon: 'none' }); return; }
+          self.loadFriends();
+          self.refresh();
+          wx.showToast({ title: '已删除好友', icon: 'success' });
+        });
+      }
     });
   },
 

@@ -183,3 +183,12 @@
 .ocr-line.hl { background: #FFF3D6; margin: 4rpx -8rpx; padding: 8rpx; border-radius: 10rpx; }
 .ocr-line.hl b { color: #E08900; font-weight: 800; }
 .ocr-mock.real { color: #0A9B6C; background: #DFF7EC; }
+
+/* 好友管理弹窗 */
+.friend-sheet .sheet-hd { margin-top: 4rpx; }
+.fr-invite { margin: 8rpx 0 20rpx; text-align: center; padding: 20rpx; border-radius: 16rpx; background: linear-gradient(135deg,var(--pink),var(--purple)); color: #fff; font-size: 26rpx; font-weight: 800; }
+.fr-empty { padding: 36rpx 20rpx; text-align: center; font-size: 23rpx; color: var(--sub); line-height: 1.7; }
+.fr-item { display: flex; align-items: center; gap: 18rpx; padding: 18rpx 4rpx; border-bottom: 1rpx solid var(--line); }
+.fr-av { width: 80rpx; height: 80rpx; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40rpx; overflow: hidden; flex: 0 0 auto; }
+.fr-name { flex: 1; font-size: 27rpx; font-weight: 700; color: var(--ink); }
+.fr-del { flex: 0 0 auto; padding: 12rpx 26rpx; border-radius: 14rpx; background: #FFECEF; color: #F0456B; font-size: 23rpx; font-weight: 800; }
